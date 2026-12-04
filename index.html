@@ -1,0 +1,1401 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f1117" id="metaThemeColor" />
+  <title>Tenno Codex — Warframe Mastery, Foundry &amp; Farm Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Rajdhani:wght@600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-primary: #0f1117;
+      --bg-secondary: #171a23;
+      --bg-card: #1d212d;
+      --bg-elevated: #252a38;
+      --border-color: #2f3648;
+      --border-accent: #c9a45c;
+      --text-primary: #eceef4;
+      --text-secondary: #a8b0c3;
+      --text-muted: #767f96;
+      --accent-gold: #d4af64;
+      --accent-gold-soft: rgba(212, 175, 100, 0.14);
+      --accent-purple: #a78bfa;
+      --accent-crimson: #f87171;
+      --accent-crimson-soft: rgba(248, 113, 113, 0.14);
+      --accent-blue: #60a5fa;
+      --accent-blue-soft: rgba(96, 165, 250, 0.14);
+      --accent-emerald: #34d399;
+      --accent-emerald-soft: rgba(52, 211, 153, 0.14);
+      --accent-amber: #fbbf24;
+      --accent-amber-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --radius: 10px;
+    }
+    [data-theme="light"] {
+      --bg-primary: #f4f1ea;
+      --bg-secondary: #ebe6da;
+      --bg-card: #ffffff;
+      --bg-elevated: #f8f6f0;
+      --border-color: #dcd5c5;
+      --border-accent: #9e7830;
+      --text-primary: #1e2028;
+      --text-secondary: #4a5060;
+      --text-muted: #72798a;
+      --accent-gold: #946d24;
+      --accent-gold-soft: rgba(148, 109, 36, 0.12);
+      --accent-purple: #6d28d9;
+      --accent-crimson: #b91c1c;
+      --accent-crimson-soft: rgba(185, 28, 28, 0.1);
+      --accent-blue: #1d4ed8;
+      --accent-blue-soft: rgba(29, 78, 216, 0.1);
+      --accent-emerald: #047857;
+      --accent-emerald-soft: rgba(4, 120, 87, 0.1);
+      --accent-amber: #b45309;
+      --accent-amber-soft: rgba(180, 83, 9, 0.1);
+      --shadow: 0 6px 18px rgba(30, 32, 40, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.5;
+      padding-bottom: 4.5rem;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    header {
+      background: linear-gradient(180deg, var(--bg-secondary) 0%, var(--bg-primary) 100%);
+      border-bottom: 1px solid var(--border-color);
+      padding: 1.15rem 1.25rem 0.95rem;
+    }
+    .header-inner { max-width: 1320px; margin: 0 auto; }
+    .header-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between;
+      align-items: center; gap: 0.85rem; margin-bottom: 0.85rem;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 0.75rem; }
+    .brand-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      background: var(--accent-gold-soft); border: 1px solid var(--border-accent);
+      display: flex; align-items: center; justify-content: center; color: var(--accent-gold);
+    }
+    .title-group h1 {
+      font-family: 'Rajdhani', sans-serif; font-size: 1.7rem; font-weight: 700;
+      letter-spacing: 0.02em; color: var(--accent-gold); line-height: 1.1;
+    }
+    .title-group p { color: var(--text-secondary); font-size: 0.82rem; }
+    .controls { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; }
+    .btn {
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary);
+      padding: 0.42rem 0.72rem; border-radius: 8px; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem;
+      transition: all 0.15s; white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent-gold); background: var(--bg-elevated); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn-gold { background: var(--accent-gold-soft); border-color: var(--accent-gold); color: var(--accent-gold); }
+    .btn-blue { background: var(--accent-blue-soft); border-color: var(--accent-blue); color: var(--accent-blue); }
+    .btn-emerald { background: var(--accent-emerald-soft); border-color: var(--accent-emerald); color: var(--accent-emerald); }
+    .btn-crimson { background: var(--accent-crimson-soft); border-color: var(--accent-crimson); color: var(--accent-crimson); }
+    .aleca-group {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem;
+      padding: 0.22rem; background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 9px;
+    }
+    .aleca-status-strip {
+      display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;
+      background: var(--bg-card); border: 1px solid var(--border-color); border-left: 3px solid var(--accent-emerald);
+      border-radius: 8px; padding: 0.42rem 0.8rem; margin-bottom: 0.8rem; font-size: 0.78rem; color: var(--text-secondary);
+    }
+    .aleca-status-strip.visible { display: flex; }
+    .desktop-nav { display: flex; flex-wrap: wrap; gap: 0.38rem; padding-top: 0.2rem; }
+    .tab-btn {
+      background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-secondary);
+      padding: 0.44rem 0.75rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; transition: all 0.15s;
+    }
+    .tab-btn:hover { color: var(--text-primary); border-color: var(--text-muted); }
+    .tab-btn.active { background: var(--accent-gold-soft); border-color: var(--accent-gold); color: var(--accent-gold); }
+    .count-pill {
+      font-size: 0.7rem; padding: 0.04rem 0.36rem; border-radius: 999px;
+      background: var(--bg-elevated); color: var(--text-secondary); border: 1px solid var(--border-color);
+    }
+    .tab-btn.active .count-pill { border-color: var(--accent-gold); color: var(--accent-gold); }
+    .mobile-nav-bar, .mobile-header-actions { display: none; }
+    main { max-width: 1320px; margin: 1.15rem auto 0; padding: 0 1.25rem; }
+    .card {
+      background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius);
+      padding: 1.15rem 1.25rem; box-shadow: var(--shadow); margin-bottom: 1.1rem;
+    }
+    .card h2 {
+      font-family: 'Rajdhani', sans-serif; font-size: 1.22rem; font-weight: 700;
+      color: var(--accent-gold); letter-spacing: 0.02em; margin-bottom: 0.65rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .mr-hero { border-left: 4px solid var(--accent-gold); display: grid; grid-template-columns: 1.35fr 1fr; gap: 1.25rem; align-items: center; }
+    .mr-badge {
+      font-family: 'Rajdhani', sans-serif; font-size: 1.85rem; font-weight: 700; padding: 0.28rem 0.88rem;
+      border-radius: 10px; background: var(--accent-gold-soft); border: 1px solid var(--accent-gold); color: var(--accent-gold);
+    }
+    .xp-readout { font-size: 1.32rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .xp-sub { font-size: 0.78rem; color: var(--text-secondary); }
+    .progress-track {
+      width: 100%; height: 11px; background: var(--bg-elevated); border: 1px solid var(--border-color);
+      border-radius: 999px; overflow: hidden; margin: 0.35rem 0;
+    }
+    .progress-fill { height: 100%; background: linear-gradient(90deg, var(--border-accent), var(--accent-gold)); border-radius: 999px; transition: width 0.25s; }
+    .progress-fill.emerald { background: linear-gradient(90deg, #059669, var(--accent-emerald)); }
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.55rem; }
+    .kpi-box { background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.58rem 0.72rem; }
+    .kpi-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; }
+    .kpi-val { font-size: 1.08rem; font-weight: 700; margin-top: 0.08rem; font-variant-numeric: tabular-nums; }
+    .qa-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.55rem; }
+    .qa-btn {
+      background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-primary);
+      border-radius: 9px; padding: 0.58rem 0.72rem; text-align: left; cursor: pointer;
+      display: flex; flex-direction: column; gap: 0.16rem; transition: all 0.15s;
+    }
+    .qa-btn:hover { border-color: var(--accent-gold); transform: translateY(-1px); background: var(--accent-gold-soft); }
+    .qa-title { font-size: 0.83rem; font-weight: 700; color: var(--text-primary); }
+    .qa-desc { font-size: 0.72rem; color: var(--text-secondary); }
+    .active-view-banner {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem;
+      background: var(--accent-gold-soft); border: 1px solid var(--accent-gold);
+      border-radius: 8px; padding: 0.45rem 0.8rem; margin-bottom: 0.85rem; font-size: 0.8rem;
+    }
+    .toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; margin-bottom: 0.8rem; }
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .pill {
+      background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-secondary);
+      padding: 0.32rem 0.64rem; border-radius: 999px; font-size: 0.77rem; font-weight: 600; cursor: pointer;
+    }
+    .pill:hover { border-color: var(--text-muted); color: var(--text-primary); }
+    .pill.active { background: var(--accent-gold); color: #111319; border-color: var(--accent-gold); }
+    .search-sort-group { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
+    .input-field, .select-field {
+      background: var(--bg-elevated); border: 1px solid var(--border-color); color: var(--text-primary);
+      padding: 0.38rem 0.62rem; border-radius: 8px; font-size: 0.8rem; outline: none;
+    }
+    .input-field:focus, .select-field:focus { border-color: var(--accent-gold); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
+    th, td { text-align: left; padding: 0.52rem 0.62rem; border-bottom: 1px solid var(--border-color); vertical-align: middle; }
+    th {
+      background: var(--bg-elevated); color: var(--accent-gold); font-size: 0.71rem;
+      font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; white-space: nowrap;
+    }
+    tr.mastered-row td { background: rgba(52, 211, 153, 0.06); }
+    tr.clickable-row { cursor: pointer; }
+    tr.clickable-row:hover td { background: var(--accent-gold-soft); }
+    .wf-cb { width: 17px; height: 17px; accent-color: var(--accent-emerald); cursor: pointer; vertical-align: middle; }
+    .wf-cb.owned { accent-color: var(--accent-blue); }
+    .wf-cb.part { accent-color: var(--accent-gold); }
+    .wf-cb.subsume { accent-color: var(--accent-purple); }
+    .star-btn { background: none; border: none; font-size: 1.05rem; cursor: pointer; color: var(--text-muted); padding: 0.1rem 0.22rem; line-height: 1; }
+    .star-btn.active { color: var(--accent-amber); }
+    .badge { display: inline-block; font-size: 0.68rem; font-weight: 700; padding: 0.1rem 0.42rem; border-radius: 5px; white-space: nowrap; }
+    .badge-prime { background: var(--accent-gold-soft); color: var(--accent-gold); border: 1px solid var(--border-accent); }
+    .badge-vaulted { background: var(--accent-crimson-soft); color: var(--accent-crimson); }
+    .badge-unvaulted { background: var(--accent-emerald-soft); color: var(--accent-emerald); }
+    .badge-r40 { background: var(--accent-amber-soft); color: var(--accent-amber); }
+    .drawer-row td { background: var(--bg-elevated); padding: 0.72rem 0.88rem; border-bottom: 1px solid var(--border-accent); }
+    .comp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0.5rem; margin-top: 0.45rem; }
+    .comp-card { background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 8px; padding: 0.52rem 0.68rem; font-size: 0.77rem; }
+    .comp-card.done { opacity: 0.55; border-color: var(--accent-emerald); }
+    .mat-pill { display: inline-block; background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 6px; padding: 0.1rem 0.4rem; margin: 0.16rem 0.18rem 0 0; font-size: 0.71rem; }
+    .back-to-top {
+      position: fixed; right: 1rem; bottom: 1rem; z-index: 60; background: var(--bg-card); border: 1px solid var(--accent-gold);
+      color: var(--accent-gold); padding: 0.42rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 0.2s; box-shadow: var(--shadow);
+    }
+    .back-to-top.visible { opacity: 1; pointer-events: auto; }
+    #toast-container { position: fixed; bottom: 1rem; left: 1rem; z-index: 80; display: flex; flex-direction: column; gap: 0.38rem; max-width: 360px; pointer-events: none; }
+    .toast { pointer-events: auto; background: var(--bg-card); border: 1px solid var(--accent-gold); color: var(--text-primary); padding: 0.58rem 0.82rem; border-radius: 9px; font-size: 0.79rem; box-shadow: var(--shadow); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 90; background: rgba(0, 0, 0, 0.72); display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--bg-card); border: 1px solid var(--border-accent); border-radius: 12px; max-width: 520px; width: 100%; padding: 1.2rem; box-shadow: var(--shadow); }
+    @media (max-width: 768px) { .desktop-aleca-controls { display: none !important; } }
+    body.is-android-device .desktop-aleca-controls { display: none !important; }
+    @media (max-width: 768px) and (orientation: portrait), (max-width: 600px) {
+      header { padding: 0.75rem 0.8rem 0.6rem; }
+      .title-group h1 { font-size: 1.25rem; }
+      .desktop-nav { display: none; }
+      .mobile-header-actions { display: flex; gap: 0.35rem; }
+      .controls { display: none; width: 100%; padding-top: 0.5rem; border-top: 1px solid var(--border-color); }
+      .controls.mobile-open { display: flex; }
+      .mobile-nav-bar {
+        display: flex; flex-direction: column; gap: 0.35rem; position: sticky; top: 0; z-index: 55;
+        background: var(--bg-secondary); border-bottom: 1px solid var(--border-color); padding: 0.48rem 0.72rem;
+      }
+      .mobile-nav-top { display: flex; align-items: center; gap: 0.4rem; }
+      .mobile-step-btn {
+        width: 38px; height: 38px; border-radius: 8px; background: var(--bg-card);
+        border: 1px solid var(--border-color); color: var(--accent-gold); font-size: 1.2rem; font-weight: 700; cursor: pointer;
+      }
+      .mobile-tab-select {
+        flex: 1; height: 38px; border-radius: 8px; background: var(--bg-card);
+        border: 1px solid var(--accent-gold); color: var(--text-primary); padding: 0 0.6rem; font-size: 0.88rem; font-weight: 600;
+      }
+      main { padding: 0 0.65rem; margin-top: 0.8rem; }
+      .mr-hero { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .qa-grid { grid-template-columns: 1fr; }
+      table.responsive-cards, table.responsive-cards thead, table.responsive-cards tbody,
+      table.responsive-cards th, table.responsive-cards td, table.responsive-cards tr { display: block; width: 100%; }
+      table.responsive-cards thead { display: none; }
+      table.responsive-cards tbody tr:not(.drawer-row) {
+        background: var(--bg-elevated); border: 1px solid var(--border-color); border-radius: 9px; padding: 0.6rem 0.72rem; margin-bottom: 0.55rem;
+      }
+      table.responsive-cards tbody td { padding: 0.24rem 0; border-bottom: none; display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+      table.responsive-cards tbody td:first-child { font-size: 0.92rem; font-weight: 700; border-bottom: 1px solid var(--border-color); padding-bottom: 0.38rem; margin-bottom: 0.24rem; justify-content: flex-start; flex-wrap: wrap; }
+      table.responsive-cards tbody td:not(:first-child)::before { content: attr(data-label); font-size: 0.7rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+      table.responsive-cards tbody tr.drawer-row td { display: block; }
+      table.responsive-cards tbody tr.drawer-row td::before { content: none; }
+    }
+  </style>
+</head>
+<body>
+
+<div id="toast-container"></div>
+
+<header>
+  <div class="header-inner">
+    <div class="header-top">
+      <div class="brand-wrap">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L9.2 8.8L2 10L7.5 14.8L6 22L12 18.2L18 22L16.5 14.8L22 10L14.8 8.8L12 2Z"/></svg>
+        </div>
+        <div class="title-group">
+          <h1>TENNO CODEX</h1>
+          <p>Warframe Mastery Rank, Foundry Deficits &amp; Farm Location Tracker</p>
+        </div>
+      </div>
+
+      <div class="mobile-header-actions">
+        <button class="btn" id="mobileThemeBtn" onclick="cycleThemeMode()">Auto</button>
+        <button class="btn btn-gold" onclick="document.getElementById('headerControls').classList.toggle('mobile-open')">Tools ▾</button>
+      </div>
+
+      <div class="controls" id="headerControls">
+        <div class="aleca-group desktop-aleca-controls">
+          <button class="btn" onclick="linkAlecaFile()">Link lastData.dat</button>
+          <button class="btn btn-blue" id="btnUpdateAleca" onclick="updateFromLinkedAleca()" disabled>Update Now</button>
+          <label class="btn" for="inputBrowseAleca" style="cursor:pointer;">Browse .dat</label>
+          <input type="file" id="inputBrowseAleca" accept=".dat,.json" style="display:none;" onchange="handleBrowseAleca(event)" />
+        </div>
+        <button class="btn" id="btnRefreshWfcd" onclick="refreshWfcdData(true)">Refresh Game Data</button>
+        <button class="btn" id="btnThemeToggle" onclick="cycleThemeMode()">Theme: Auto (Dark)</button>
+        <button class="btn btn-gold" onclick="openSyncModal()">Sync / Backup</button>
+      </div>
+    </div>
+
+    <div class="aleca-status-strip desktop-aleca-controls" id="alecaStatusStrip">
+      <span>Linked Snapshot: <strong id="linkedFileName" style="color:var(--accent-emerald);">lastData.dat</strong> &bull; Last Synced: <span id="lastSyncTime">Never</span></span>
+      <button class="btn btn-crimson" style="padding:0.18rem 0.5rem; font-size:0.72rem;" onclick="unlinkAlecaFile()">Unlink</button>
+    </div>
+
+    <nav class="desktop-nav" id="desktopNav" aria-label="Main Sections"></nav>
+  </div>
+</header>
+
+<div class="mobile-nav-bar" id="mobileNavBar">
+  <div class="mobile-nav-top">
+    <button class="mobile-step-btn" onclick="stepTab(-1)" aria-label="Previous">&#8249;</button>
+    <select class="mobile-tab-select" id="mobileTabSelect" onchange="switchTab(this.value)" aria-label="Select Section"></select>
+    <button class="mobile-step-btn" onclick="stepTab(1)" aria-label="Next">&#8250;</button>
+  </div>
+</div>
+
+<main id="mainViewport"></main>
+
+<button class="back-to-top" id="backToTopBtn" onclick="window.scrollTo({top:0, behavior:'smooth'})">&#8593; Top</button>
+
+<div class="modal-backdrop" id="syncModal" onclick="if(event.target===this) closeSyncModal()">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.65rem;">
+      <h2 style="font-family:'Rajdhani',sans-serif; color:var(--accent-gold); font-size:1.3rem;">CROSS-DEVICE SYNC &amp; BACKUP</h2>
+      <button class="btn" onclick="closeSyncModal()">✕</button>
+    </div>
+    <p style="font-size:0.8rem; color:var(--text-secondary); margin-bottom:0.75rem;">
+      Copy your Sync Code or download a <code>.json</code> backup to transfer progress between Desktop, Laptop, and Android.
+    </p>
+    <div style="margin-bottom:0.75rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+        <span style="font-size:0.74rem; font-weight:700; color:var(--accent-blue);">1. EXPORT SYNC CODE</span>
+        <button class="btn btn-blue" onclick="copySyncCode()">Copy Sync Code</button>
+      </div>
+      <textarea id="exportSyncArea" readonly rows="2" class="input-field" style="width:100%; font-family:monospace; font-size:0.72rem;"></textarea>
+    </div>
+    <div style="margin-bottom:0.85rem;">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.3rem;">
+        <span style="font-size:0.74rem; font-weight:700; color:var(--accent-emerald);">2. IMPORT SYNC CODE</span>
+        <button class="btn btn-emerald" onclick="importSyncCode()">Apply Sync Code</button>
+      </div>
+      <textarea id="importSyncArea" rows="2" placeholder="Paste sync code here..." class="input-field" style="width:100%; font-family:monospace; font-size:0.72rem;"></textarea>
+    </div>
+    <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:0.5rem; border-top:1px solid var(--border-color); padding-top:0.75rem;">
+      <div style="display:flex; gap:0.45rem;">
+        <button class="btn" onclick="downloadJsonBackup()">Download .JSON</button>
+        <label class="btn" for="restoreJsonInput" style="cursor:pointer;">Restore .JSON</label>
+        <input type="file" id="restoreJsonInput" accept=".json" style="display:none;" onchange="handleJsonRestore(event)" />
+      </div>
+      <button class="btn btn-crimson" onclick="openResetConfirm()">Reset All Data</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="resetModal" onclick="if(event.target===this) closeResetConfirm()">
+  <div class="modal-box" style="max-width:400px;">
+    <h3 style="font-family:'Rajdhani',sans-serif; color:var(--accent-crimson); font-size:1.25rem; margin-bottom:0.5rem;">RESET ALL TENNO CODEX DATA?</h3>
+    <p style="font-size:0.82rem; color:var(--text-secondary); margin-bottom:1rem;">
+      This clears all checked gear, Foundry resource counts, Star Chart nodes, Arcanes, and Rivens in this browser.
+    </p>
+    <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+      <button class="btn" onclick="closeResetConfirm()">Cancel</button>
+      <button class="btn btn-crimson" onclick="executeResetAll()">Confirm Reset</button>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="tennoCodexData">
+{"wf":[["Ash",1,"Various Neptune, Pluto & Venus Railjack Missions; Circuit Week 3"],["Ash Prime",0,""],["Atlas",1,"Eris Assassination (Jordas Golem); Circuit Week 7"],["Atlas Prime",0,""],["Banshee",1,"Clan Dojo"],["Banshee Prime",0,""],["Baruuk",1,"Vox Solaris (Fortuna); Circuit Week 11"],["Baruuk Prime",0,""],["Caliban",1,"Narmer Bounties"],["Caliban Prime",0,""],["Chroma",1,"\"The New Strange\" Quest & Junctions; Circuit Week 7"],["Chroma Prime",0,""],["Citrine",1,"Tyana Pass (Mars) Mirror Defense Rot C"],["Citrine Prime",0,""],["Cyte-09",1,"Höllvania Mall Bounties Or Hex Standing"],["Dagath",1,"Abyssal Zone Extermination"],["Dante",1,"Armatus (Deimos Disruption & Lloyd)"],["Ember",1,"Tethys, Saturn (Sargus Ruk Assassination); Circuit Week 1"],["Ember Prime",0,""],["Equinox",1,"Titania, Uranus (Tyl Regor Assassination)"],["Equinox Prime",0,""],["Excalibur",1,"War, Mars (Lech Kril Assassination); Circuit Week 1"],["Excalibur Umbra",0,"\"The Sacrifice\" Quest"],["Follie",1,""],["Frost",1,"Exta, Ceres (Cpt Vor & Lt Lech Kril Assassination); Circuit Week 3"],["Frost Prime",0,""],["Gara",1,"\"Saya's Vigil\" Quest & PoE Bounties; Circuit Week 10"],["Gara Prime",0,""],["Garuda",1,"\"Vox Solaris\" Quest & Orb Vallis Bounties; Circuit Week 11"],["Garuda Prime",0,""],["Gauss",1,"Kappa, Sedna (Disruption, Rot C)"],["Gauss Prime",0,""],["Grendel",1,"Arbitration Vendor Sells Locators"],["Grendel Prime",0,""],["Gyre",1,"Zariman Bounties"],["Gyre Prime",0,""],["Harrow",1,"\"Chains of Harrow\" Quest & Various Missions; Circuit Week 9"],["Harrow Prime",0,""],["Hildryn",1,"Orb Vallis (Profit-Taker Boss); Circuit Week 11"],["Hildryn Prime",0,""],["Hydroid",1,"Oro, Earth (Vay Hek Assassination); Circuit Week 6"],["Hydroid Prime",0,""],["Inaros",1,"\"Sands of Inaros\" Quest; Circuit Week 8"],["Inaros Prime",0,""],["Ivara",1,"Various Spy Missions; Circuit Week 8"],["Ivara Prime",0,""],["Jade",1,"Brutus, Uranus (Ascension, Ordis Is Pity Vendor)"],["Khora",1,"Sanctuary Onslaught; Circuit Week 10"],["Khora Prime",0,""],["Koumei",1,"Saya's Visions, Earth"],["Kullervo",1,"Duviri Experience during Anger, Sorrow, and Fear (Kullervo's Hold), 42 banes total"],["Lavos",1,"Necralisk, Father (Entrati Standing)"],["Lavos Prime",0,""],["Limbo",1,"The Limbo Theorem Quest; Circuit Week 6"],["Limbo Prime",0,""],["Loki",1,"Psamathe, Neptune (Hyena Pack Assassination); Circuit Week 2"],["Loki Prime",0,""],["Mag",1,"Iliad, Phobos (The Sergeant Assassination); Circuit Week 2"],["Mag Prime",0,""],["Mesa",1,"Eris (Mutalist Alad V Assassination); Circuit Week 7"],["Mesa Prime",0,""],["Mirage",1,"Hidden Messages Quest; Circuit Week 6"],["Mirage Prime",0,""],["Narin",1,"Cephalon Melica on Yuvan Peak, Zariman Missions"],["Nekros",1,"Magnacidium, Deimos (Lephantis Assassination); Circuit Week 5"],["Nekros Prime",0,""],["Nezha",1,"Clan Dojo"],["Nezha Prime",0,""],["Nidus",1,"Oestrus, Eris (Infested Salvage), The Glast Gambit; Circuit Week 9"],["Nidus Prime",0,""],["Nokko",1,""],["Nova",1,"Naamah, Europa (Raptors Assassination); Circuit Week 4"],["Nova Prime",0,""],["Nyx",1,"Phorid during infested invasions; Circuit Week 3"],["Nyx Prime",0,""],["Oberon",1,"Earth and Saturn Railjack POIs; Circuit Week 5"],["Oberon Prime",0,""],["Octavia",1,"\"Octavia's Anthem\" Quest; Circuit Week 9"],["Octavia Prime",0,""],["Oraxia",1,"Currency or drop from Isleweaver"],["Protea",1,"Granum Void (Corpus Ship Missions)"],["Protea Prime",0,""],["Qorvex",1,"Cavia Syndicate (Deimos)"],["Revenant",1,"Plains of Eidolon Bounties; Circuit Week 10"],["Revenant Prime",0,""],["Rhino",1,"Fossa, Venus (Jackal Assassination); Circuit Week 2"],["Rhino Prime",0,""],["Saryn",1,"Merrow, Sedna (Kela De Thaym Assassination); Circuit Week 4"],["Saryn Prime",0,""],["Sevagoth",1,"Call of the Tempestarii Quest & Void Storms"],["Sevagoth Prime",0,""],["Sirius & Orion",1,"Jade Shadows: Constellations, Uranus Proxima"],["Styanax",1,"Sold by Chipper in Kahl's Garrison"],["Styanax Prime",0,""],["Temple",1,"Höllvania Stage Defense"],["Titania",0,"\"The Silver Grove\" Quest; Circuit Week 8"],["Titania Prime",1,""],["Trinity",1,"Hades, Pluto (Ambulas Assassination); Circuit Week 1"],["Trinity Prime",0,""],["Uriel",1,""],["Valkyr",1,"Themisto, Jupiter (Alad V Assassination); Circuit Week 5"],["Valkyr Prime",0,""],["Vauban",1,"Nightwave Offerings; Circuit Week 4"],["Vauban Prime",0,""],["Volt",1,"Clan Dojo"],["Volt Prime",0,""],["Voruna",1,"Circulus, Lua (Conjunction Survival Rot C)"],["Voruna Prime",0,""],["Wisp",1,"The Ropalolyst, Jupiter (Ropalolyst Assassination)"],["Wisp Prime",0,""],["Wukong",1,"Clan Dojo"],["Wukong Prime",0,""],["Xaku",1,"Cambion Drift Bounties (Deimos)"],["Xaku Prime",0,""],["Yareli",1,"The Waverider Quest (Fortuna)"],["Yareli Prime",0,""],["Zephyr",1,"Clan Dojo"],["Zephyr Prime",0,""]],"pri":[["Acceltra",""],["Acceltra Prime",""],["Aeolak",""],["Afentis",""],["Afentis Prime",""],["Aksondol",""],["Alternox",""],["Alternox Prime",""],["Ambassador",""],["Amprex",""],["Arca Plasmor",""],["Argonak",""],["Astilla",""],["Astilla Prime",""],["Attica",""],["AX-52",""],["Basmu",""],["Battacor",""],["Baza",""],["Baza Prime",""],["Boar",""],["Boar Prime",""],["Boltor",""],["Boltor Prime",""],["Braton",""],["Braton Prime",""],["Braton Vandal",""],["Bubonico",""],["Burston",""],["Burston Prime",""],["Buzlok",""],["Carmine Penta",""],["Cedo",""],["Cedo Prime",""],["Cernos",""],["Cernos Prime",""],["Cinta",""],["Convectrix",""],["Corinth",""],["Corinth Prime",""],["Daikyu",""],["Daikyu Prime",""],["Dera",""],["Dera Vandal",""],["Dex Sybaris",""],["Drakgoon",""],["Dread",""],["EFV-5 Jupiter",""],["Enkaus",""],["Evensong",""],["Exergis",""],["Felarx",""],["Ferrox",""],["Flux Rifle",""],["Fulmin",""],["Fulmin Prime",""],["Glaxion",""],["Glaxion Vandal",""],["Gorgon",""],["Gorgon Wraith",""],["Gotva Prime",""],["Grakata",""],["Grinlok",""],["Haalvu",""],["Harpak",""],["Hek",""],["Hema",""],["Higasa",""],["Hind",""],["Ignis",""],["Ignis Wraith",""],["Javlok",""],["Karak",""],["Karak Wraith",""],["Kohm",""],["Komorex",""],["Lanka",""],["Latron",""],["Latron Prime",""],["Latron Wraith",""],["Lenz",""],["Miter",""],["MK1-Braton",""],["MK1-Paris",""],["MK1-Strun",""],["Mutalist Cernos",""],["Mutalist Quanta",""],["Nagantaka",""],["Nagantaka Prime",""],["Nataruk",""],["Nunchasa",""],["Ogris",""],["Opticor",""],["Opticor Vandal",""],["Panthera",""],["Panthera Prime",""],["Paracyst",""],["Paris",""],["Paris Prime",""],["Penta",""],["Perigale",""],["Perigale Prime",""],["Phage",""],["Phantasma",""],["Phantasma Prime",""],["Phenmor",""],["Prisma Gorgon",""],["Prisma Grakata",""],["Prisma Grinlok",""],["Prisma Lenz",""],["Prisma Tetra",""],["Proboscis Cernos",""],["Purgator 1",""],["Quanta",""],["Quanta Vandal",""],["Quartakk",""],["Quellor",""],["Rakta Cernos",""],["Rauta",""],["Reconifex",""],["Rubico",""],["Rubico Prime",""],["Sancti Tigris",""],["Scourge",""],["Scourge Prime",""],["Secura Penta",""],["Shedu",""],["Simulor",""],["Snipetron",""],["Snipetron Vandal",""],["Sobek",""],["Soma",""],["Soma Prime",""],["Sporothrix",""],["Stahlta",""],["Steflos",""],["Steflos Prime",""],["Stradavar",""],["Stradavar Prime",""],["Strun",""],["Strun Prime",""],["Strun Wraith",""],["Supra",""],["Supra Vandal",""],["Sybaris",""],["Sybaris Prime",""],["Synapse",""],["Synoid Simulor",""],["Telos Boltor",""],["Tenora",""],["Tenora Prime",""],["Tetra",""],["Thornbak",""],["Tiberon",""],["Tiberon Prime",""],["Tigris",""],["Tigris Prime",""],["Tonkor",""],["Torid",""],["Trumna",""],["Trumna Prime",""],["Vadarya Prime",""],["Vaykor Hek",""],["Vectis",""],["Vectis Prime",""],["Veldt",""],["Vinquibus","Also a melee, but only listed it here - only gives mastery once"],["Vulkar",""],["Vulkar Wraith",""],["Zarr",""],["Zenith",""],["Zhuge",""],["Zhuge Prime",""]],"sec":["Acrid","Aegrit","Afuris","Afuris Prime","Akarius","Akarius Prime","Akbolto","Akbolto Prime","Akbronco","Akbronco Prime","Akjagara","Akjagara Prime","Aklato","Aklex","Aklex Prime","Akmagnus","Akmagnus Prime","Aksomati","Aksomati Prime","Akstiletto","Akstiletto Prime","Akvasto","Akvasto Prime","Akzani","Angstrum","Arca Scisco","Athodai","Athodai Prime","Atomos","Azima","Ballistica","Ballistica Prime","Bolto","Brakk","Bronco","Bronco Prime","Cantare","Castanas","Catabolyst","Cestra","Cyanex","Cycron","Despair","Detron","Dex Furis","Dual Cestra","Dual Toxocyst","EFV-8 Mars","Embolist","Epitaph","Epitaph Prime","Euphona Prime","Furis","Fusilai","Gammacor","Grimoire","Hikou","Hikou Prime","Hystrix","Hystrix Prime","Knell","Knell Prime","Kohmak","Kompressa","Kompressa_Prime","Kraken","Kulstar","Kunai","Laetum","Lato","Lato Vandal","Lex","Lex Prime","Magnus","Magnus Prime","Mara Detron","Marelok","MK1-Furis","MK1-Kunai","Nukor","Ocucor","Onos","Pandero","Pandero Prime","Plinx","Pox","Prisma Angstrum","Prisma Twin Gremlins","Pyrana","Pyrana Prime","Quatz","Rakta Ballistica","Riot-848","Sagek Prime","Sancti Castanas","Scyotid","Secura Dual Cestra","Seer","Sepulcrum","Sicarus","Sicarus Prime","Sonicor","Spectra","Spectra Vandal","Spira","Spira Prime","Staticor","Stubba","Stug","Synoid Gammacor","Talons","Telos Akbolto","Twin Grakatas","Twin Gremlins","Twin Kohmak","Twin Rogga","Twin Vipers","Twin Vipers Wraith","Tysis","Vasto","Vasto Prime","Vaykor Marelok","Velox","Velox Prime","Vesper 77","Viper","Viper Wraith","Zakti","Zakti Prime","Zylok","Zylok Prime","Zymos"],"mel":[["Ack & Brunt",""],["Amanata",""],["Amphis",""],["Anku",""],["Ankyros",""],["Ankyros Prime",""],["Arca Titron",""],["Argo & Vel",""],["Arum Spinosa",""],["Atterax",""],["Azothane",""],["Bo",""],["Bo Prime",""],["Boltace",""],["Broken Scepter",""],["Broken War",""],["Cadus",""],["Cassowar",""],["Caustacyst",""],["Ceramic Dagger",""],["Cerata",""],["Ceti Lacera",""],["Cobra & Crane",""],["Cobra & Crane Prime",""],["Corufell",""],["Corufell Prime",""],["Cronus",""],["Dakra Prime",""],["Dark Dagger",""],["Dark Split-Sword",""],["Dark Sword",""],["Destreza",""],["Destreza Prime",""],["Dex Dakra",""],["Dex Nikana",""],["Dorrclave",""],["Dragon Nikana",""],["Dual Cleavers",""],["Dual Ether",""],["Dual Heat Swords",""],["Dual Ichor",""],["Dual Kamas",""],["Dual Kamas Prime",""],["Dual Keres",""],["Dual Keres Prime",""],["Dual Raza",""],["Dual Skana",""],["Dual Viciss",""],["Dual Zoren",""],["Dual Zoren Prime",""],["Edun",""],["Ekhein",""],["Endura",""],["Ether Daggers",""],["Ether Reaper",""],["Ether Sword",""],["Falcor",""],["Fang",""],["Fang Prime",""],["Fragor",""],["Fragor Prime",""],["Furax",""],["Furax Wraith",""],["Galariak Prime",""],["Galatine",""],["Galatine Prime",""],["Galvacord",""],["Gazal Machete",""],["Ghoulsaw",""],["Glaive",""],["Glaive Prime",""],["Gram",""],["Gram Prime",""],["Guandao",""],["Guandao Prime",""],["Gunsen",""],["Gunsen Prime",""],["Halikar",""],["Halikar Wraith",""],["Harmony",""],["Hate",""],["Heat Dagger",""],["Heat Sword",""],["Heliocor",""],["Hespar",""],["Hirudo",""],["Innodem",""],["Jat Kittag",""],["Jat Kusar",""],["Jaw Sword",""],["Kama",""],["Karyst",""],["Karyst Prime",""],["Keratinos",""],["Kesheg",""],["Kestrel",""],["Kestrel Prime",""],["Kogake",""],["Kogake Prime",""],["Korrudo",""],["Korumm",""],["Kreska",""],["Krohkur",""],["Kronen",""],["Kronen Prime",""],["Lacera",""],["Lecta",""],["Lesion",""],["Machete",""],["Machete Wraith",""],["Magistar",""],["Masseter",""],["Masseter Prime",""],["Mios",""],["Mire",""],["MK1-Bo",""],["MK1-Furax",""],["Nami Skyla",""],["Nami Skyla Prime",""],["Nami Solo",""],["Nepheri",""],["Nikana",""],["Nikana Prime",""],["Ninkondi",""],["Ninkondi Prime",""],["Obex",""],["Ohma",""],["Okina",""],["Okina Prime",""],["Orthos",""],["Orthos Prime",""],["Orvius",""],["Pangolin Prime",""],["Pangolin Sword",""],["Paracesis","Goes to Rank 40 with 5 forma"],["Pathocyst",""],["Pennant",""],["Plasma Sword",""],["Praedos",""],["Pride",""],["Prisma Dual Cleavers",""],["Prisma Machete",""],["Prisma Obex",""],["Prisma Ohma",""],["Prisma Skana",""],["Prova",""],["Prova Vandal",""],["Pulmonars",""],["Pupacyst",""],["Quassus",""],["Quassus Prime",""],["Rakta Dark Dagger",""],["Reaper Prime",""],["Redeemer",""],["Redeemer Prime",""],["Ripkas",""],["Rumblejack",""],["Ruvox",""],["Sampotes",""],["Sancti Magistar",""],["Sarofang",""],["Sarofang Prime",""],["Sarpa",""],["Scindo",""],["Scindo Prime",""],["Scoliac",""],["Secura Lecta",""],["Serro",""],["Shaku",""],["Sheev",""],["Sibear",""],["Sigma & Octantis",""],["Silva & Aegis",""],["Silva & Aegis Prime",""],["Skana",""],["Skiajati",""],["Slaytra",""],["Spinnerex",""],["Stropha",""],["Sun & Moon",""],["Syam",""],["Sydon",""],["Synoid Heliocor",""],["Tak & Lug",""],["Tatsu",""],["Tatsu Prime",""],["Tekko",""],["Tekko Prime",""],["Telos Boltace",""],["Thalys",""],["Tipedo",""],["Tipedo Prime",""],["Tonbo",""],["Tonkkatt",""],["Twin Basolk",""],["Twin Krohkur",""],["Vastilok",""],["Vaykor Sydon",""],["Venato",""],["Venato Prime",""],["Venka",""],["Venka Prime",""],["Verdilac",""],["Vericres",""],["Vitrica",""],["Volnus",""],["Volnus Prime",""],["War",""],["War Prime","Not from relics - purchase from Hunhow"],["Wolf Sledge",""],["Wrath",""],["Xoris",""],["Zenistar",""]],"comp":["Adarza Kavat","Bhaira Hound","Carrier","Carrier Prime","Chesa Kubrow","Crescent Vulpaphyla","Dethcube","Dethcube Prime","Diriga","Djinn","Dorma Hound","Hec Hound","Helios","Helios Prime","Helminth Charger","Huras Kubrow","Lambeo Moa","Medjay Predasite","Nautilus","Nautilus Prime","Nychus Moa","Oloro Moa","Oxylus","Panzer Vulpaphyla","Para Moa","Pharaoh Predasite","Prisma Shade","Raksa Kubrow","Sahasa Kubrow","Shade","Shade Prime","Sly Vulpaphyla","Smeeta Kavat","Sunika Kubrow","Taxon","Vasca Kavat","Venari","Venari Prime","Vizier Predasite","Wyrm","Wyrm Prime"],"adv":["Coda Bassocyst","Coda Bubonico","Coda Catabolyst","Coda Caustacyst","Coda Hema","Coda Hirudo","Coda Mire","Coda Motovore","Coda Pathocyst","Coda Pox","Coda Sporothrix","Coda Synapse","Coda Tysis","Dual Coda Torxica","Kuva Ayanga","Kuva Brakk","Kuva Bramma","Kuva Chakkhurr","Kuva Drakgoon","Kuva Ghoulsaw","Kuva Grattler","Kuva Hek","Kuva Hind","Kuva Karak","Kuva Kohm","Kuva Kraken","Kuva Nukor","Kuva Ogris","Kuva Quartakk","Kuva Seer","Kuva Shildeg","Kuva Sobek","Kuva Tonkor","Kuva Twin Stubbas","Kuva Zarr","Tenet Agendus","Tenet Arca Plasmor","Tenet Cycron","Tenet Detron","Tenet Diplos","Tenet Envoy","Tenet Exec","Tenet Ferrox","Tenet Flux Rifle","Tenet Glaxion","Tenet Grigori","Tenet Livia","Tenet Plinx","Tenet Quanta","Tenet Spirex","Tenet Tetra"],"rob":["Akaten","Artax","Batoten","Burst Laser","Burst Laser Prime","Cryotra","Deconstructor","Deconstructor Prime","Deth Machine Rifle","Deth Machine Rifle Prime","Helstrum","Lacerten","Laser Rifle","Multron","Prime Laser Rifle","Prisma Burst Laser","Stinger","Sweeper","Sweeper Prime","Tazicor","Verglas","Verglas Prime","Vulcax","Vulklok"],"veh":["Amesha","Bad Baby","Elytron","Feverspine","Flatbelly","Itzal","Needlenose","Odonata","Odonata Prime","Plexus","Runway"],"nec":["Bonewidow","Voidrig"],"ag":["Arbucep","Cortege","Corvas","Corvas Prime","Cyngas","Dual Decurion","Fluctus","Grattler","Imperator","Imperator Vandal","Larkspur","Larkspur Prime","Mandonel","Mausolon","Morgha","Phaedra","Prisma Dual Decurions","Velocitus"],"am":["Agkuza","Centaur","Kaszas","Knux","Onorix","Prisma Veritux","Rathbone","Veritux"],"amp":["Cantic Prism","Granmu Prism","Klamora Prism","Lega Prism","Mote Amp","Rahn Prism","Raplak Prism","Shwaak Prism","Sirocco"],"mod":["Catchmoon","Gaze","Rattleguts","Sporelacer","Tombfinger","Vermisplicer","Balla","Cyath","Dehtat","Dokrahm","Kronsh","Mewan","Ooltha","Rabvee","Sepfahn","Plague Keewar","Plague Kripath"],"inc":[["Braton","Week 1 Circuit",""],["Kunai","Week 1 Circuit",""],["Lato","Week 1 Circuit",""],["Paris","Week 1 Circuit",""],["Skana","Week 1 Circuit",""],["Angstrum","Week 2 Circuit",""],["Anku","Week 2 Circuit",""],["Boar","Week 2 Circuit",""],["Gammacor","Week 2 Circuit",""],["Gorgon","Week 2 Circuit",""],["Bo","Week 3 Circuit",""],["Furax","Week 3 Circuit",""],["Furis","Week 3 Circuit",""],["Latron","Week 3 Circuit",""],["Strun","Week 3 Circuit",""],["Boltor","Week 4 Circuit",""],["Bronco","Week 4 Circuit",""],["Ceramic Dagger","Week 4 Circuit",""],["Lex","Week 4 Circuit",""],["Magistar","Week 4 Circuit",""],["Atomos","Week 5 Circuit",""],["Dual Ichor","Week 5 Circuit",""],["Dual Toxocyst","Week 5 Circuit",""],["Miter","Week 5 Circuit",""],["Torid","Week 5 Circuit",""],["Ack & Brunt","Week 6 Circuit",""],["Burston","Week 6 Circuit",""],["Nami Solo","Week 6 Circuit",""],["Soma","Week 6 Circuit",""],["Vasto","Week 6 Circuit",""],["Despair","Week 7 Circuit",""],["Dread","Week 7 Circuit",""],["Hate","Week 7 Circuit",""],["Sibear","Week 7 Circuit",""],["Zylok","Week 7 Circuit",""],["Cestra","Week 8 Circuit",""],["Dera","Week 8 Circuit",""],["Okina","Week 8 Circuit",""],["Sicarus","Week 8 Circuit",""],["Sybaris","Week 8 Circuit",""],["Vectis","Week 9 Circuit",""],["Stug","Week 9 Circuit",""],["Ballistica","Week 9 Circuit",""],["Destreza","Week 9 Circuit",""],["Obex","Week 9 Circuit",""],["Felarx","Zariman (Cavalero)","Full Incarnon, not adapter"],["Innodem","Zariman (Cavalero)","Full Incarnon, not adapter"],["Laetum","Zariman (Cavalero)","Full Incarnon, not adapter"],["Phenmor","Zariman (Cavalero)","Full Incarnon, not adapter"],["Praedos","Zariman (Cavalero)","Full Incarnon, not adapter"],["Thalys","Isleweaver","Full Incarnon, not adapter"],["Onos","Sanctum Anatomica (Loid, Disruption Missions)","Full Incarnon, not adapter"],["Ruvox","Sanctum Anatomica (Loid, Disruption Missions)","Full Incarnon, not adapter"]],"arc":[[1,"Cavia","Uncommon","Melee Fortification",21,"","Bird 3, Fragmented, Whispers, Gruzzlings","5k Standing",5],[2,"Cavia","Uncommon","Melee Retaliation",21,"","Bird 3, Fragmented, Whispers, Gruzzlings","5k Standing",5],[3,"Cavia","Rare","Melee Animosity",21,"","Bird 3, Fragmented, Whispers, Gruzzlings","7.5k Standing",5],[4,"Cavia","Rare","Melee Exposure",21,"","Bird 3, Fragmented, Whispers, Gruzzlings","7.5k Standing",5],[5,"Cavia","Rare","Melee Influence",21,"","Bird 3, Fragmented, Whispers, Gruzzlings","7.5k Standing",5],[6,"Cavia","Rare","Melee Vortex",21,"","Bird 3, Fragmented, Whispers, Gruzzlings, Cpt. Vor (Steel Path)","7.5k Standing",5],[7,"Cavia","Legendary","Melee Crescendo",21,"","Netracells, Deep Archimedia","-",5],[8,"Cavia","Legendary","Melee Duplicate",21,"","Netracells, Deep Archimedia","-",5],[9,"Cavia","Rare","Arcane Battery",21,"","Brutus Sisters, Ordis, Cpt. Vor (Steel Path)","10 Motes",5],[10,"Cavia","Rare","Arcane Ice Storm",21,"","Brutus Sisters, Ordis","10 Motes",5],[11,"Cavia","Rare","Melee Afflictions",21,"","Brutus Sisters, Ordis","10 Motes",5],[12,"Cavia","Rare","Secondary Fortifier",21,"","Brutus Sisters, Ordis","10 Motes",5],[13,"Cavia","Rare","Secondary Surge",21,"","Brutus Sisters, Ordis, Deepmines Bounties","10 Motes",5],[14,"Descendia","Rare","Arcane Concentration",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[15,"Descendia","Rare","Arcane Circumvent",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[16,"Descendia","Rare","Arcane Expertise",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[17,"Descendia","Rare","Arcane Persistence",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[18,"Descendia","Rare","Primary Bulwark",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[19,"Descendia","Rare","Primary Debilitate",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[20,"Descendia","Rare","Primary Overcharge",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[21,"Descendia","Rare","Secondary Irradiate",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[22,"Descendia","Rare","Melee Careen",21,"","Descendia, Roathe’s Surplus","5 Maphica",5],[23,"Duviri","Uncommon","Arcane Intention",21,"","Duviri","-",5],[24,"Duviri","Uncommon","Magus Aggress",21,"","Duviri","-",5],[25,"Duviri","Rare","Arcane Power Ramp",21,"","Duviri, Cpt. Vor (Steel Path)","-",5],[26,"Duviri","Rare","Primary Blight",21,"","Duviri, Deepmines Bounties","-",5],[27,"Duviri","Rare","Primary Exhilarate",21,"","Duviri","-",5],[28,"Duviri","Rare","Primary Obstruct",21,"","Duviri, Cpt. Vor (Steel Path)","-",5],[29,"Duviri","Rare","Shotgun Vendetta",21,"","Duviri","-",5],[30,"Duviri","Rare","Akimbo Slip Shot",21,"","Duviri","-",5],[31,"Duviri","Rare","Secondary Outburst",21,"","Duviri","-",5],[32,"Duviri","Legendary","Arcane Reaper",21,"","Duviri","-",5],[33,"Duviri","Legendary","Longbow Sharpshot",21,"","Duviri","-",5],[34,"Duviri","Legendary","Secondary Shiver",21,"","Duviri","-",5],[35,"Eidolon","Common","Arcane Consequence",21,"","Terry, Rot C Orphix, N Circuit","-",5],[36,"Eidolon","Common","Arcane Ice",21,"","Terry, Rot C Orphix, N Circuit","-",5],[37,"Eidolon","Common","Arcane Momentum",21,"","Terry, Rot C Orphix, N Circuit","-",5],[38,"Eidolon","Common","Arcane Nullifier",21,"","Terry, Rot C Orphix, N Circuit","-",5],[39,"Eidolon","Common","Arcane Tempo",21,"","Terry, Rot C Orphix, N Circuit","-",5],[40,"Eidolon","Common","Arcane Warmth",21,"","Terry, Rot C Orphix, N Circuit","-",5],[41,"Eidolon","Uncommon","Arcane Acceleration",21,"","Gary, Rot C Orphix, N Circuit","-",5],[42,"Eidolon","Uncommon","Arcane Agility",21,"","Gary, Rot C Orphix, N Circuit","-",5],[43,"Eidolon","Uncommon","Arcane Awakening",21,"","Gary, Rot C Orphix, N Circuit","-",5],[44,"Eidolon","Uncommon","Arcane Deflection",21,"","Terry, Rot C Orphix, N Circuit","-",5],[45,"Eidolon","Uncommon","Arcane Eruption",21,"","Gary, Rot C Orphix, N Circuit","-",5],[46,"Eidolon","Uncommon","Arcane Guardian",21,"","Gary, Rot C Orphix","-",5],[47,"Eidolon","Uncommon","Arcane Healing",21,"","Terry, Rot C Orphix, N Circuit","-",5],[48,"Eidolon","Uncommon","Arcane Phantasm",21,"","Gary, Rot C Orphix, N Circuit","-",5],[49,"Eidolon","Uncommon","Arcane Resistance",21,"","Terry, Rot C Orphix, N Circuit","-",5],[50,"Eidolon","Uncommon","Arcane Strike",21,"","Gary, Rot C Orphix, N Circuit","-",5],[51,"Eidolon","Uncommon","Arcane Trickery",21,"","Harry, Rot C Orphix, N Circuit","-",5],[52,"Eidolon","Uncommon","Arcane Velocity",21,"","Harry, Rot C Orphix, N Circuit","-",5],[53,"Eidolon","Uncommon","Arcane Victory",21,"","Terry, Rot C Orphix, N Circuit","-",5],[54,"Eidolon","Rare","Arcane Aegis",21,"","Gary, Rot C Orphix","-",5],[55,"Eidolon","Rare","Arcane Arachne",21,"","Harry, Rot C Orphix, N Circuit","-",5],[56,"Eidolon","Rare","Arcane Avenger",21,"","Harry, Rot C Orphix, N Circuit","-",5],[57,"Eidolon","Rare","Arcane Fury",21,"","Harry, Rot C Orphix, N Circuit","-",5],[58,"Eidolon","Rare","Arcane Precision",21,"","Gary, Rot C Orphix, N Circuit","-",5],[59,"Eidolon","Rare","Arcane Pulse",21,"","Gary, Rot C Orphix, N Circuit","-",5],[60,"Eidolon","Rare","Arcane Rage",21,"","Harry, Rot C Orphix, N Circuit","-",5],[61,"Eidolon","Rare","Arcane Ultimatum",21,"","Gary, Rot C Orphix, N Circuit","-",5],[62,"Eidolon","Legendary","Arcane Barrier",21,"","Harry, Rot C Orphix","-",5],[63,"Eidolon","Legendary","Arcane Energize",21,"","Harry, Rot C Orphix","-",5],[64,"Eidolon","Legendary","Arcane Grace",21,"","Harry, Rot C Orphix","-",5],[65,"Holdfasts","Rare","Arcane Blessing",21,"","Rot C Circulus, Yonta, Cpt. Vor (Steel Path)","15 Lua Thrax Plasm",5],[66,"Holdfasts","Rare","Arcane Rise",21,"","Rot B Circulus, Yonta","15 Lua Thrax Plasm",5],[67,"Holdfasts","Rare","Molt Augmented",21,"","Cavalero, Thrax, Angels","10k Standing",5],[68,"Holdfasts","Rare","Molt Efficiency",21,"","Cavalero, Thrax, Angels","7.5k Standing",5],[69,"Holdfasts","Rare","Molt Reconstruct",21,"","Cavalero, Thrax, Angels","8.5k Standing",5],[70,"Holdfasts","Rare","Molt Vigor",21,"","Cavalero, Thrax, Angels","5k Standing",5],[71,"Holdfasts","Rare","Fractalized Reset",21,"","Cavalero, Thrax, Angels","5k Standing",5],[72,"Holdfasts","Rare","Primary Frostbite",21,"","Rot C Circulus, Yonta, Deepmines Bounties","15 Lua Thrax Plasm",5],[73,"Holdfasts","Rare","Cascadia Accuracy",21,"","Cavalero, Thrax, Angels","5k Standing",5],[74,"Holdfasts","Rare","Cascadia Empowered",21,"","Cavalero, Thrax, Angels","7.5k Standing",5],[75,"Holdfasts","Rare","Cascadia Flare",21,"","Cavalero, Thrax, Angels, Cpt. Vor (Steel Path)","5.5k Standing",5],[76,"Holdfasts","Rare","Cascadia Overcharge",21,"","Cavalero, Thrax, Angels","10k Standing",5],[77,"Holdfasts","Rare","Conjunction Voltage",21,"","Rot B Circulus, Yonta, Deepmines Bounties","15 Lua Thrax Plasm",5],[78,"Holdfasts","Rare","Emergence Dissipate",21,"","Cavalero, Thrax, Angels","10k Standing",5],[79,"Holdfasts","Rare","Emergence Renewed",21,"","Cavalero, Thrax, Angels","7.5k Standing",5],[80,"Holdfasts","Rare","Emergence Savior",21,"","Cavalero, Thrax, Angels","5k Standing",5],[81,"Holdfasts","Rare","Eternal Eradicate",21,"","Cavalero, Thrax, Angels","5k Standing",5],[82,"Holdfasts","Rare","Eternal Logistics",21,"","Cavalero, Thrax, Angels","8.5k Standing",5],[83,"Holdfasts","Rare","Eternal Onslaught",21,"","Cavalero, Thrax, Angels","5.5k Standing",5],[84,"Höllvania","Rare","Arcane Bellicose",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[85,"Höllvania","Rare","Arcane Camisado",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[86,"Höllvania","Rare","Arcane Crepuscular",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[87,"Höllvania","Rare","Arcane Escapist",21,"","Temporal Archimedia, Kaya","5 Pix Chips",5],[88,"Höllvania","Rare","Arcane Hot Shot",21,"","Temporal Archimedia, Kaya","5 Pix Chips",5],[89,"Höllvania","Rare","Arcane Impetus",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[90,"Höllvania","Rare","Arcane Truculence",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[91,"Höllvania","Rare","Arcane Universal Fallout",21,"","Temporal Archimedia, Kaya","5 Pix Chips",5],[92,"Höllvania","Rare","Melee Doughty",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[93,"Höllvania","Rare","Primary Crux",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[94,"Höllvania","Rare","Secondary Enervate",21,"","1999 Cache, Screamer, Efervon Tank, Eleanor","7.5k Standing",5],[95,"Necralisk","Rare","Arcane Double Back",21,"","Rot C Tyana Pass, Otak","60 Belric, 60 Rania",5],[96,"Necralisk","Rare","Arcane Steadfast",21,"","Rot C Tyana Pass, Otak, Cpt. Vor (Steel Path)","60 Belric, 60 Rania",5],[97,"Necralisk","Rare","Theorem Contagion",21,"","Iso Vault Bounties All Rot","-",5],[98,"Necralisk","Rare","Theorem Demulcent",21,"","Iso Vault Bounties Rot C","-",5],[99,"Necralisk","Rare","Theorem Infection",21,"","Iso Vault Bounties Rot C","-",5],[100,"Necralisk","Rare","Primary Plated Round",21,"","Rot B Tyana Pass, Otak","60 Belric, 60 Rania",5],[101,"Necralisk","Rare","Secondary Encumber",21,"","Rot C Tyana Pass, Otak, Deepmines Bounties","60 Belric, 60 Rania",5],[102,"Necralisk","Rare","Secondary Kinship",21,"","Rot B Tyana Pass, Otak","60 Belric, 60 Rania",5],[103,"Necralisk","Rare","Residual Boils",10,"","Iso Vault Bounties Rot A","-",3],[104,"Necralisk","Rare","Residual Malodor",10,"","Iso Vault Bounties Rot B","-",3],[105,"Necralisk","Rare","Residual Shock",10,"","Iso Vault Bounties Rot A","-",3],[106,"Necralisk","Rare","Residual Viremia",10,"","Iso Vault Bounties Rot B","-",3],[107,"Ostron","Common","Magus Husk",21,"","Onkko","5k Standing",5],[108,"Ostron","Common","Magus Vigor",21,"","Onkko","2.5k Standing",5],[109,"Ostron","Common","Virtuos Null",10,"","Onkko","2.5k Standing",3],[110,"Ostron","Common","Virtuos Tempo",10,"","Onkko","5k Standing",3],[111,"Ostron","Uncommon","Exodia Triumph",10,"","Hok","10k Standing",3],[112,"Ostron","Uncommon","Exodia Valor",10,"","Hok","10k Standing",3],[113,"Ostron","Uncommon","Magus Cadence",21,"","Onkko","10k Standing",5],[114,"Ostron","Uncommon","Magus Cloud",21,"","Onkko","10k Standing",5],[115,"Ostron","Uncommon","Magus Replenish",21,"","Onkko","10k Standing",5],[116,"Ostron","Uncommon","Virtuos Fury",10,"","Onkko","7.5k Standing",3],[117,"Ostron","Uncommon","Virtuos Strike",10,"","Onkko","10k Standing",3],[118,"Ostron","Rare","Exodia Brave",10,"","Hok","10k Standing",3],[119,"Ostron","Rare","Exodia Force",10,"","Hok","10k Standing",3],[120,"Ostron","Rare","Exodia Hunt",10,"","Hok","10k Standing",3],[121,"Ostron","Rare","Exodia Might",10,"","Hok","10k Standing",3],[122,"Ostron","Rare","Magus Elevate",21,"","Onkko","10k Standing",5],[123,"Ostron","Rare","Magus Nourish",21,"","Onkko","10k Standing",5],[124,"Ostron","Rare","Virtuos Ghost",10,"","Onkko","10k Standing",3],[125,"Ostron","Rare","Virtuos Shadow",10,"","Onkko","10k Standing",3],[126,"Solaris","Common","Magus Accelerant",21,"","Little Duck","10k Standing",5],[127,"Solaris","Common","Magus Anomaly",21,"","Little Duck","10k Standing",5],[128,"Solaris","Common","Magus Drive",21,"","Little Duck","10k Standing",5],[129,"Solaris","Common","Magus Firewall",21,"","Little Duck","10k Standing",5],[130,"Solaris","Common","Magus Overload",21,"","Little Duck","10k Standing",5],[131,"Solaris","Common","Virtuos Spike",10,"","Little Duck","5k Standing",3],[132,"Solaris","Common","Virtuos Surge",10,"","Little Duck, Cpt. Vor (Steel Path)","5k Standing",3],[133,"Solaris","Uncommon","Magus Glitch",21,"","Little Duck","10k Standing",5],[134,"Solaris","Uncommon","Magus Repair",21,"","Little Duck","10k Standing",5],[135,"Solaris","Uncommon","Virtuos Forge",10,"","Little Duck","7.5k Standing",3],[136,"Solaris","Uncommon","Virtuos Trojan",10,"","Little Duck","7.5k Standing",3],[137,"Solaris","Rare","Pax Bolt",10,"","Rude Zuud","10k Standing",3],[138,"Solaris","Rare","Pax Charge",10,"","Rude Zuud","10k Standing",3],[139,"Solaris","Rare","Pax Seeker",10,"","Rude Zuud","10k Standing",3],[140,"Solaris","Rare","Pax Soar",10,"","Rude Zuud","10k Standing",3],[141,"Solaris","Rare","Magus Destruct",21,"","Little Duck","10k Standing",5],[142,"Solaris","Rare","Magus Lockdown",21,"","Little Duck","10k Standing",5],[143,"Solaris","Rare","Magus Melt",21,"","Little Duck","10k Standing",5],[144,"Solaris","Rare","Magus Revert",21,"","Little Duck","10k Standing",5],[145,"Steel","Rare","Arcane Blade Charger",21,"","Arbs Rot B, Arbs Rot C, Arb Vendor","10 Vitus",5],[146,"Steel","Rare","Arcane Bodyguard",21,"","Arbs Rot A, Arbs Rot B, Arb Vendor","10 Vitus",5],[147,"Steel","Rare","Arcane Pistoleer",21,"","Arbs Rot A, Arbs Rot C, Arb Vendor","10 Vitus",5],[148,"Steel","Rare","Arcane Primary Charger",21,"","Arbs Rot B, Arbs Rot C, Arb Vendor","10 Vitus",5],[149,"Steel","Rare","Arcane Tanker",21,"","Arbs Rot A, Arbs Rot C, Arb Vendor","10 Vitus",5],[150,"Steel","Rare","Primary Deadhead",21,"End up with tons from acolytes, not worth tracking extras. Can put 0 in the box instead of lots if you prefer.","Acolytes","-",5],[151,"Steel","Rare","Primary Dexterity",21,"End up with tons from acolytes, not worth tracking extras. Can put 0 in the box instead of lots if you prefer.","Acolytes","-",5],[152,"Steel","Rare","Primary Merciless",21,"End up with tons from acolytes, not worth tracking extras. Can put 0 in the box instead of lots if you prefer.","Acolytes","-",5],[153,"Steel","Rare","Secondary Deadhead",21,"End up with tons from acolytes, not worth tracking extras. Can put 0 in the box instead of lots if you prefer.","Acolytes","-",5],[154,"Steel","Rare","Secondary Dexterity",21,"End up with tons from acolytes, not worth tracking extras. Can put 0 in the box instead of lots if you prefer.","Acolytes","-",5],[155,"Steel","Rare","Secondary Merciless",21,"End up with tons from acolytes, not worth tracking extras. Can put 0 in the box instead of lots if you prefer.","Acolytes","-",5],[156,"Tektolyst","Rare","Zid-An Asheir",21,"","Marie, Perita Rebellion","Perita Resources (Varies)",5],[157,"Tektolyst","Rare","Zid-An Haras",21,"","Marie, Perita Rebellion","Perita Resources (Varies)",5],[158,"Tektolyst","Rare","Zid-An Osbok",21,"","Marie, Perita Rebellion","Perita Resources (Varies)",5],[159,"Tektolyst","Rare","Zid-An Sek-Eel",21,"","Marie, Perita Rebellion","Perita Resources (Varies)",5],[160,"Tektolyst","Rare","Zid-An Uskos",21,"","Marie, Perita Rebellion","Perita Resources (Varies)",5],[161,"None, Mission","Rare","Arcane Sculptor",21,"","Uranus Proxima, Hunhow","10 Emerald and 10 Crimson Talent",5],[162,"None, Mission","Rare","Primary Compression",21,"","Uranus Proxima, Hunhow","10 Emerald and 10 Crimson Talent",5],[163,"None, Mission","Rare","Secondary Cryogenic",21,"","Uranus Proxima, Hunhow","10 Emerald and 10 Crimson Talent",5],[164,"None, Mission","Rare","Melee Assimilation",21,"","Uranus Proxima, Hunhow","10 Emerald and 10 Crimson Talent",5],[165,"None, Event","Legendary","Exodia Contatgion",10,"","Daughter (Naberus), Nakak (Plague Star)","5k Standing, 50 Mother Tokens",3],[166,"None, Event","Legendary","Exodia Epidemic",10,"","Nakak (Plague Star), Daughter (Naberus)","5k Standing, 50 Mother Tokens",3]],"planets":[["Earth",333],["Venus",1452],["Mercury",1426],["Mars",1683],["Phobos",1422],["Ceres",1732],["Jupiter",1923],["Europa",1750],["Saturn",2030],["Uranus",2331],["Neptune",2340],["Pluto",3520],["Eris",2360],["Sedna",3199]]}
+</script>
+
+<script>
+const STORAGE_KEY = "tenno_codex_state_v3";
+const WFCD_CACHE_KEY = "tenno_codex_wfcd_cache_v2";
+const THEME_KEY = "tenno_codex_theme_mode";
+const DB_NAME = "tenno_codex_aleca_db";
+const DB_STORE = "handles";
+const MAX_XP = 3228002;
+const ELEMENTS = ["None", "Impact", "Heat", "Cold", "Electric", "Toxin", "Magnetic", "Radiation", "Elemental Vice"];
+
+const FALLBACK_RECIPES = {
+  "Uriel": {
+    vaulted: false,
+    parts: [
+      { key: "bp", name: "Blueprint", source: "Dark Refractory, Deimos — The Perita Rebellion / Roathe", mats: { "Orokin Cell": 2, "Lyroic Bridge": 15 } },
+      { key: "p1", name: "Neuroptics", source: "Dark Refractory, Deimos — The Perita Rebellion", mats: { "Agnovidisc": 625, "Laudavi": 340, "Servoris": 135 } },
+      { key: "p2", name: "Chassis", source: "Dark Refractory, Deimos — The Perita Rebellion", mats: { "Agnovidisc": 925, "Laudavi": 210, "Servoris": 180 } },
+      { key: "p3", name: "Systems", source: "Dark Refractory, Deimos — The Perita Rebellion", mats: { "Agnovidisc": 425, "Laudavi": 410, "Servoris": 110 } }
+    ]
+  },
+  "Vinquibus": {
+    vaulted: false,
+    parts: [{ key: "bp", name: "Blueprint", source: "Dark Refractory, Deimos — The Perita Rebellion", mats: { "Agnovidisc": 450, "Servoris": 220, "Orokin Cell": 5 } }]
+  },
+  "Paracesis": {
+    vaulted: false,
+    parts: [{ key: "bp", name: "Blueprint", source: "Chimera Prologue Quest", mats: { "Ducats": 1000, "Eidolon Shard": 5, "Galatine": 1, "Orvius Disc": 1 } }]
+  }
+};
+
+const FALLBACK_RESOURCES = {
+  "Agnovidisc": "Dark Refractory, Deimos — The Perita Rebellion (Rot A 3.00% / Enemies)",
+  "Laudavi": "Dark Refractory, Deimos — The Perita Rebellion (Rot A & Perita Enemies)",
+  "Servoris": "Dark Refractory, Deimos — The Perita Rebellion (Rot B & Perita Enemies)",
+  "Lyroic Bridge": "Dark Refractory, Deimos — The Perita Rebellion Boss / Bounties",
+  "Orokin Cell": "Ceres, Saturn, Deimos — Bosses & Resource Deposits",
+  "Argon Crystal": "The Void — All Nodes (Decays every 24h)",
+  "Tellurium": "Uranus (Submersible) & Archwing Missions",
+  "Nitain Extract": "Nightwave Cred Offerings & Ghoul Purge",
+  "Cryotic": "Excavation Missions (100 per completed excavator)",
+  "Oxium": "Corpus Missions (Oxium Ospreys — Io, Jupiter)"
+};
+
+let RAW = null;
+let wfcdRecipes = { ...FALLBACK_RECIPES };
+let wfcdResources = { ...FALLBACK_RESOURCES };
+let savedFileHandle = null;
+
+let appState = {
+  items: {},
+  intrinsics: { drifter: 0, railjack: 0 },
+  starchart: {},
+  steelpath: {},
+  incarnons: {},
+  arcanes: {},
+  inventoryMats: {},
+  rivens: [],
+  notes: { trading: "", farming: "" },
+  sim: { w: 0, f: 0, r40: 0, int: 0, pl: 0 },
+  lastSync: null
+};
+
+let uiState = {
+  activeTab: "tab-overview",
+  banner: null,
+  expandedDrawers: {},
+  expandedResources: {},
+  filters: {
+    "tab-warframes":  { filter: "all", sort: "default", search: "" },
+    "tab-primary":    { filter: "all", sort: "default", search: "" },
+    "tab-secondary":  { filter: "all", sort: "default", search: "" },
+    "tab-melee":      { filter: "all", sort: "default", search: "" },
+    "tab-companions": { filter: "all", sort: "default", search: "" },
+    "tab-misc":       { filter: "all", sort: "default", search: "" },
+    "tab-crafting":   { filter: "all", sort: "deficit-desc", search: "" },
+    "tab-incarnons":  { filter: "all", sort: "default", search: "" },
+    "tab-arcanes":    { filter: "all", sort: "default", search: "", col: "All" }
+  }
+};
+
+const NAV_TABS = [
+  { id: "tab-overview",   label: "Overview & MR" },
+  { id: "tab-warframes",  label: "Warframes" },
+  { id: "tab-primary",    label: "Primaries" },
+  { id: "tab-secondary",  label: "Secondaries" },
+  { id: "tab-melee",      label: "Melees" },
+  { id: "tab-companions", label: "Companions" },
+  { id: "tab-misc",       label: "Mastery & Misc" },
+  { id: "tab-crafting",   label: "Crafting / Foundry" },
+  { id: "tab-incarnons",  label: "Incarnons" },
+  { id: "tab-arcanes",    label: "Arcanes" },
+  { id: "tab-rivens",     label: "Rivens & Notes" }
+];
+
+const QUICK_ACTIONS = [
+  { id: "qa1",  icon: "🔨", title: "Ready to Craft",             desc: "Warframes • Have BP, Unowned • Name A–Z",     tab: "tab-warframes",  filter: "bpOwned",    sort: "name-asc" },
+  { id: "qa2",  icon: "🌿", title: "Unmastered & Farmable",      desc: "Warframes • Unvaulted • Name A–Z",          tab: "tab-warframes",  filter: "farmable",   sort: "name-asc" },
+  { id: "qa3",  icon: "★",  title: "Priority Starred Targets",   desc: "Warframes • ★ Priority • Most Parts Owned", tab: "tab-warframes",  filter: "priority",   sort: "parts-desc" },
+  { id: "qa4",  icon: "🧩", title: "Missing Parts (Partial Sets)",desc: "Warframes • Partial Sets • Most Parts",    tab: "tab-warframes",  filter: "partial",    sort: "parts-desc" },
+  { id: "qa5",  icon: "🧬", title: "Helminth Subsume Queue",     desc: "Warframes • Need Subsume • Name A–Z",       tab: "tab-warframes",  filter: "unsubsumed", sort: "name-asc" },
+  { id: "qa6",  icon: "🔫", title: "Primary Weapons Unmastered", desc: "Primaries • Unmastered • Name A–Z",         tab: "tab-primary",    filter: "unmastered", sort: "name-asc" },
+  { id: "qa7",  icon: "🎯", title: "Secondary Weapons Unmastered",desc: "Secondaries • Unmastered • Name A–Z",      tab: "tab-secondary",  filter: "unmastered", sort: "name-asc" },
+  { id: "qa8",  icon: "⚔️", title: "Melee Weapons Unmastered",   desc: "Melees • Unmastered • Name A–Z",            tab: "tab-melee",      filter: "unmastered", sort: "name-asc" },
+  { id: "qa9",  icon: "⚒️", title: "Foundry Material Deficits",  desc: "Crafting • All Uncrafted • Highest Deficit",tab: "tab-crafting",   filter: "all",        sort: "deficit-desc" },
+  { id: "qa10", icon: "🌀", title: "Priority Target Materials",  desc: "Crafting • ★ Priority • Highest Deficit",   tab: "tab-crafting",   filter: "priority",   sort: "deficit-desc" },
+  { id: "qa11", icon: "📜", title: "Ready-to-Build BP Materials",desc: "Crafting • Have BP • Highest Deficit",      tab: "tab-crafting",   filter: "bpOwned",    sort: "deficit-desc" },
+  { id: "qa12", icon: "🔮", title: "Duviri Incarnons Incomplete",desc: "Incarnons • Unowned • Default Order",       tab: "tab-incarnons",  filter: "unowned",    sort: "default" }
+];
+
+/* 1. OS THEME AUTO-MATCHING */
+let themeMode = localStorage.getItem(THEME_KEY) || "auto";
+const darkMedia = window.matchMedia("(prefers-color-scheme: dark)");
+
+function applyResolvedTheme() {
+  const effective = themeMode === "auto" ? (darkMedia.matches ? "dark" : "light") : themeMode;
+  document.documentElement.setAttribute("data-theme", effective);
+  const meta = document.getElementById("metaThemeColor");
+  if (meta) meta.setAttribute("content", effective === "dark" ? "#0f1117" : "#f4f1ea");
+  const btn = document.getElementById("btnThemeToggle");
+  if (btn) btn.textContent = themeMode === "auto" ? `Theme: Auto (${effective === "dark" ? "Dark" : "Light"})` : `Theme: ${themeMode === "dark" ? "Dark" : "Light"}`;
+  const mBtn = document.getElementById("mobileThemeBtn");
+  if (mBtn) mBtn.textContent = themeMode === "auto" ? "Auto" : (themeMode === "dark" ? "Dark" : "Light");
+}
+
+function cycleThemeMode() {
+  themeMode = themeMode === "auto" ? "dark" : (themeMode === "dark" ? "light" : "auto");
+  localStorage.setItem(THEME_KEY, themeMode);
+  applyResolvedTheme();
+}
+darkMedia.addEventListener("change", () => { if (themeMode === "auto") applyResolvedTheme(); });
+
+/* 2. HELPERS & STATE */
+const escHtml = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const canon = s => String(s || "").toLowerCase().replace(/&/g, "and").replace(/[^a-z0-9]/g, "");
+const displayName = s => String(s || "").replace(/_/g, " ");
+
+function showToast(msg) {
+  const box = document.getElementById("toast-container");
+  if (!box) return;
+  const t = document.createElement("div");
+  t.className = "toast";
+  t.textContent = msg;
+  box.appendChild(t);
+  setTimeout(() => { t.style.opacity = "0"; setTimeout(() => t.remove(), 250); }, 3400);
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      appState = {
+        ...appState,
+        ...p,
+        intrinsics: { drifter: 0, railjack: 0, ...(p.intrinsics || {}) },
+        notes: { trading: "", farming: "", ...(p.notes || {}) },
+        sim: { w: 0, f: 0, r40: 0, int: 0, pl: 0, ...(p.sim || {}) },
+        rivens: Array.isArray(p.rivens) ? p.rivens : []
+      };
+    }
+  } catch (_) {}
+}
+
+function getRec(cat, name, defNote = "") {
+  const k = `${cat}:${name}`;
+  if (!appState.items[k]) {
+    appState.items[k] = { m: false, o: false, bp: false, p1: false, p2: false, p3: false, p4: false, sub: false, star: false, el: "None", note: defNote };
+  }
+  return appState.items[k];
+}
+function getIncRec(name, defNote = "") {
+  if (!appState.incarnons[name]) appState.incarnons[name] = { o: false, i: false, u: false, note: defNote };
+  return appState.incarnons[name];
+}
+function getArcRec(name, defNote = "") {
+  if (!appState.arcanes[name]) appState.arcanes[name] = { rank: -1, note: defNote };
+  return appState.arcanes[name];
+}
+function getRecipe(name) {
+  return wfcdRecipes[displayName(name)] || wfcdRecipes[name] || null;
+}
+function isVaulted(name) {
+  const r = getRecipe(name);
+  return r ? !!r.vaulted : false;
+}
+function partOwnedCount(rec, numParts) {
+  let c = rec.bp ? 1 : 0;
+  for (let i = 1; i <= numParts; i++) if (rec[`p${i}`]) c++;
+  return c;
+}
+
+/* 3. MASTERY RANK & 17-CATEGORY CALCULATOR */
+function rankThreshold(r) {
+  if (r <= 0) return 0;
+  if (r <= 30) return 2500 * r * r;
+  return 2250000 + (r - 30) * 147500;
+}
+function rankTitle(r) { return r <= 30 ? `MR ${r}` : `Legendary ${r - 30}`; }
+
+function computeMastery() {
+  const cats = [
+    { id: "wf",   tab: "tab-warframes",  label: "Warframes",         xpPer: 6000, items: RAW.wf.map(x => x[0]) },
+    { id: "pri",  tab: "tab-primary",    label: "Primaries",         xpPer: 3000, items: RAW.pri.map(x => x[0]) },
+    { id: "sec",  tab: "tab-secondary",  label: "Secondaries",       xpPer: 3000, items: RAW.sec },
+    { id: "mel",  tab: "tab-melee",      label: "Melees",            xpPer: 3000, items: RAW.mel.map(x => x[0]), para: true },
+    { id: "comp", tab: "tab-companions", label: "Companions",        xpPer: 6000, items: RAW.comp },
+    { id: "adv",  tab: "tab-misc",       label: "Adversary Weapons", xpPer: 4000, items: RAW.adv },
+    { id: "rob",  tab: "tab-misc",       label: "Robotic Weapons",   xpPer: 3000, items: RAW.rob },
+    { id: "veh",  tab: "tab-misc",       label: "Vehicles + Plexus", xpPer: 6000, items: RAW.veh },
+    { id: "nec",  tab: "tab-misc",       label: "Necramechs",        xpPer: 8000, items: RAW.nec },
+    { id: "ag",   tab: "tab-misc",       label: "Arch-Guns",         xpPer: 3000, items: RAW.ag },
+    { id: "am",   tab: "tab-misc",       label: "Arch-Melees",       xpPer: 3000, items: RAW.am },
+    { id: "amp",  tab: "tab-misc",       label: "Amps",              xpPer: 3000, items: RAW.amp },
+    { id: "mod",  tab: "tab-misc",       label: "Modular Weapons",   xpPer: 3000, items: RAW.mod }
+  ];
+
+  let gearXp = 0, totalItems = 0, totalMastered = 0, totalOwned = 0;
+  const rows = cats.map(c => {
+    let owned = 0, mastered = 0, xp = 0;
+    c.items.forEach(n => {
+      const r = getRec(c.id, n);
+      if (r.o) owned++;
+      if (r.m) { mastered++; xp += (c.para && n === "Paracesis") ? 4000 : c.xpPer; }
+    });
+    const maxXp = c.items.length * c.xpPer + (c.para ? 1000 : 0);
+    gearXp += xp; totalItems += c.items.length; totalMastered += mastered; totalOwned += owned;
+    return { tab: c.tab, label: c.label, total: c.items.length, owned, mastered, xp, maxXp };
+  });
+
+  const dRanks = Math.min(50, Math.max(0, Number(appState.intrinsics.drifter) || 0));
+  const rRanks = Math.min(50, Math.max(0, Number(appState.intrinsics.railjack) || 0));
+  let nCount = 0, nXp = 0, sCount = 0, sXp = 0;
+  RAW.planets.forEach(([pName, pXp]) => {
+    if (appState.starchart[pName]) { nCount++; nXp += pXp; }
+    if (appState.steelpath[pName]) { sCount++; sXp += pXp; }
+  });
+
+  rows.push(
+    { tab: "tab-misc", label: "Drifter Intrinsics",    total: 50, owned: dRanks, mastered: dRanks, xp: dRanks * 1500, maxXp: 75000 },
+    { tab: "tab-misc", label: "Railjack Intrinsics",   total: 50, owned: rRanks, mastered: rRanks, xp: rRanks * 1500, maxXp: 75000 },
+    { tab: "tab-misc", label: "Normal Star Chart",     total: 14, owned: nCount, mastered: nCount, xp: nXp, maxXp: 27501 },
+    { tab: "tab-misc", label: "Steel Path Star Chart", total: 14, owned: sCount, mastered: sCount, xp: sXp, maxXp: 27501 }
+  );
+
+  let subsumed = 0;
+  RAW.wf.forEach(([n, canSub]) => { if (canSub && getRec("wf", n).sub) subsumed++; });
+
+  const totalXp = gearXp + (dRanks + rRanks) * 1500 + nXp + sXp;
+  let rank = 0;
+  while (rankThreshold(rank + 1) <= totalXp) rank++;
+  const curT = rankThreshold(rank), nextT = rankThreshold(rank + 1);
+  const rankPct = nextT > curT ? Math.min(100, ((totalXp - curT) / (nextT - curT)) * 100) : 100;
+
+  return {
+    rows, totalXp, rank, xpToNext: Math.max(0, nextT - totalXp), rankPct,
+    totalItems, totalMastered, totalOwned, subsumed, nCount, sCount,
+    intrinsicsTotal: dRanks + rRanks
+  };
+}
+
+/* 4. FOUNDRY RESOURCE AGGREGATOR */
+function computeFoundry(scope = "all") {
+  const map = new Map();
+  const scan = (cat, list) => {
+    list.forEach(n => {
+      const rec = getRec(cat, n);
+      if (rec.m || rec.o) return;
+      if (scope === "bpOwned" && !rec.bp) return;
+      if (scope === "priority" && !rec.star) return;
+      const recipe = getRecipe(n);
+      if (!recipe || !Array.isArray(recipe.parts)) return;
+      recipe.parts.forEach(pt => {
+        if (rec[pt.key] || !pt.mats) return;
+        Object.entries(pt.mats).forEach(([mat, qty]) => {
+          if (!map.has(mat)) {
+            map.set(mat, { name: mat, totalReq: 0, source: wfcdResources[mat] || "Star Chart / Syndicate / Vendor", usedBy: [] });
+          }
+          const e = map.get(mat);
+          e.totalReq += qty;
+          e.usedBy.push({ item: displayName(n), part: pt.name, qty });
+        });
+      });
+    });
+  };
+  scan("wf", RAW.wf.map(x => x[0]));
+  scan("pri", RAW.pri.map(x => x[0]));
+  scan("sec", RAW.sec);
+  scan("mel", RAW.mel.map(x => x[0]));
+  scan("comp", RAW.comp);
+  ["adv", "rob", "veh", "nec", "ag", "am", "amp", "mod"].forEach(k => scan(k, RAW[k]));
+
+  return Array.from(map.values()).map(r => {
+    const owned = Number(appState.inventoryMats[r.name]) || 0;
+    return { ...r, owned, deficit: Math.max(0, r.totalReq - owned) };
+  });
+}
+
+/* 5. WFCD WARFRAME-ITEMS FETCHER & CACHE */
+function loadWfcdCache() {
+  try {
+    const raw = localStorage.getItem(WFCD_CACHE_KEY);
+    if (raw) {
+      const p = JSON.parse(raw);
+      if (p.recipes) wfcdRecipes = { ...p.recipes, ...FALLBACK_RECIPES };
+      if (p.resources) wfcdResources = { ...p.resources, ...FALLBACK_RESOURCES };
+    }
+  } catch (_) {}
+}
+
+async function refreshWfcdData(notify = false) {
+  const btn = document.getElementById("btnRefreshWfcd");
+  if (btn) btn.textContent = "Syncing WFCD...";
+  const files = ["Warframes.json", "Primary.json", "Secondary.json", "Melee.json", "Sentinels.json", "Pets.json", "Archwing.json", "Arch-Gun.json", "Arch-Melee.json", "Misc.json", "Resources.json"];
+  try {
+    const results = await Promise.all(files.map(f => fetch(`https://cdn.jsdelivr.net/gh/WFCD/warframe-items@master/data/json/${f}`).then(r => r.ok ? r.json() : [])));
+    const newRec = {}, newRes = {};
+    results.slice(0, 10).forEach(arr => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(it => {
+        if (!it || !it.name || !Array.isArray(it.components)) return;
+        const parts = [];
+        let pIdx = 1;
+        it.components.forEach(c => {
+          if (!c || !c.name) return;
+          const low = c.name.toLowerCase();
+          if (low === "orokin cell" || low === "forma") return;
+          let key = "bp";
+          if (low !== "blueprint") { if (pIdx > 4) return; key = `p${pIdx++}`; }
+          const mats = {};
+          if (Array.isArray(c.components)) c.components.forEach(m => { if (m && m.name && m.itemCount) mats[m.name] = (mats[m.name] || 0) + m.itemCount; });
+          let source = "";
+          if (Array.isArray(c.drops) && c.drops.length) {
+            source = c.drops.slice(0, 2).map(d => `${d.location} (${((d.chance || 0) * 100).toFixed(1)}%)`).join(" • ");
+          } else if (key === "bp" && it.bpCost) {
+            source = `Market Blueprint (${Number(it.bpCost).toLocaleString()} Credits)`;
+          }
+          parts.push({ key, name: c.name, source, mats });
+        });
+        if (parts.length) newRec[it.name] = { vaulted: !!it.vaulted, parts };
+      });
+    });
+    const resArr = results[10];
+    if (Array.isArray(resArr)) {
+      resArr.forEach(r => {
+        if (!r || !r.name) return;
+        if (Array.isArray(r.drops) && r.drops.length) newRes[r.name] = r.drops.slice(0, 2).map(d => `${d.location} (${((d.chance || 0) * 100).toFixed(1)}%)`).join(" • ");
+        else if (r.description) newRes[r.name] = r.description;
+      });
+    }
+    wfcdRecipes = { ...newRec, ...FALLBACK_RECIPES };
+    wfcdResources = { ...newRes, ...FALLBACK_RESOURCES };
+    localStorage.setItem(WFCD_CACHE_KEY, JSON.stringify({ recipes: wfcdRecipes, resources: wfcdResources }));
+    if (notify) showToast(`WFCD Game Data synced (${Object.keys(wfcdRecipes).length} recipes).`);
+    renderActiveTab();
+  } catch (_) {
+    if (notify) showToast("WFCD CDN unreachable; using cached & built-in data.");
+  } finally {
+    if (btn) btn.textContent = "Refresh Game Data";
+  }
+}
+
+/* 6. NAVIGATION & VIEWS */
+function renderNav() {
+  const counts = {
+    "tab-warframes": RAW.wf.length, "tab-primary": RAW.pri.length, "tab-secondary": RAW.sec.length,
+    "tab-melee": RAW.mel.length, "tab-companions": RAW.comp.length, "tab-incarnons": RAW.inc.length, "tab-arcanes": RAW.arc.length
+  };
+  document.getElementById("desktopNav").innerHTML = NAV_TABS.map(t =>
+    `<button class="tab-btn ${uiState.activeTab === t.id ? "active" : ""}" onclick="switchTab('${t.id}')">${t.label}${counts[t.id] !== undefined ? `<span class="count-pill">${counts[t.id]}</span>` : ""}</button>`
+  ).join("");
+  document.getElementById("mobileTabSelect").innerHTML = NAV_TABS.map(t =>
+    `<option value="${t.id}" ${uiState.activeTab === t.id ? "selected" : ""}>${t.label}${counts[t.id] !== undefined ? ` (${counts[t.id]})` : ""}</option>`
+  ).join("");
+}
+
+function switchTab(id) {
+  uiState.activeTab = id;
+  renderNav();
+  renderActiveTab();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function stepTab(dir) {
+  const idx = NAV_TABS.findIndex(t => t.id === uiState.activeTab);
+  uiState.banner = null;
+  switchTab(NAV_TABS[(idx + dir + NAV_TABS.length) % NAV_TABS.length].id);
+}
+
+function runQuickAction(id) {
+  const qa = QUICK_ACTIONS.find(x => x.id === id);
+  if (!qa) return;
+  if (uiState.filters[qa.tab]) {
+    uiState.filters[qa.tab].filter = qa.filter;
+    uiState.filters[qa.tab].sort = qa.sort;
+    uiState.filters[qa.tab].search = "";
+  }
+  uiState.banner = `${qa.icon} ${qa.title} (${qa.desc})`;
+  switchTab(qa.tab);
+}
+
+function renderActiveTab() {
+  const v = document.getElementById("mainViewport");
+  const t = uiState.activeTab;
+  if (t === "tab-overview")   v.innerHTML = viewOverview();
+  else if (t === "tab-warframes")  v.innerHTML = viewGear("tab-warframes", "wf", RAW.wf.map(([n, s, note]) => ({ name: n, sub: !!s, note })), ["Neuro", "Chas", "Sys"], true);
+  else if (t === "tab-primary")    v.innerHTML = viewGear("tab-primary", "pri", RAW.pri.map(([n, note]) => ({ name: n, note })), ["P1", "P2", "P3", "P4"], false);
+  else if (t === "tab-secondary")  v.innerHTML = viewGear("tab-secondary", "sec", RAW.sec.map(n => ({ name: n, note: "" })), ["P1", "P2", "P3", "P4"], false);
+  else if (t === "tab-melee")      v.innerHTML = viewGear("tab-melee", "mel", RAW.mel.map(([n, note]) => ({ name: n, note })), ["P1", "P2", "P3", "P4"], false);
+  else if (t === "tab-companions") v.innerHTML = viewGear("tab-companions", "comp", RAW.comp.map(n => ({ name: n, note: "" })), ["Carap", "Cereb", "Sys"], false);
+  else if (t === "tab-misc")       v.innerHTML = viewMisc();
+  else if (t === "tab-crafting")   v.innerHTML = viewCrafting();
+  else if (t === "tab-incarnons")  v.innerHTML = viewIncarnons();
+  else if (t === "tab-arcanes")    v.innerHTML = viewArcanes();
+  else if (t === "tab-rivens")     v.innerHTML = viewRivens();
+}
+
+/* 7. OVERVIEW & MR VIEW */
+function viewOverview() {
+  const st = computeMastery();
+  const s = appState.sim;
+  const simXp = Math.min(MAX_XP, st.totalXp + (s.w * 3000) + (s.f * 6000) + (s.r40 * 4000) + (s.int * 1500) + (s.pl * 27501));
+  let simR = 0;
+  while (rankThreshold(simR + 1) <= simXp) simR++;
+
+  return `
+    <div class="card mr-hero">
+      <div>
+        <div style="display:flex; align-items:center; gap:0.75rem; margin-bottom:0.7rem;">
+          <div class="mr-badge">${rankTitle(st.rank)}</div>
+          <div>
+            <div class="xp-readout">${st.totalXp.toLocaleString()} <span style="font-size:0.84rem; color:var(--text-muted); font-weight:500;">/ ${MAX_XP.toLocaleString()} XP</span></div>
+            <div class="xp-sub">Next Rank: <strong>${rankTitle(st.rank + 1)}</strong> (${st.xpToNext.toLocaleString()} XP remaining)</div>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-secondary);"><span>Next Rank Progress</span><strong>${st.rankPct.toFixed(1)}%</strong></div>
+        <div class="progress-track"><div class="progress-fill" style="width:${st.rankPct}%;"></div></div>
+        <div style="display:flex; justify-content:space-between; font-size:0.75rem; color:var(--text-secondary); margin-top:0.35rem;"><span>Total Codex Completion</span><strong style="color:var(--accent-emerald);">${((st.totalXp / MAX_XP) * 100).toFixed(2)}%</strong></div>
+        <div class="progress-track"><div class="progress-fill emerald" style="width:${(st.totalXp / MAX_XP) * 100}%;"></div></div>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box"><div class="kpi-label">Mastered Gear</div><div class="kpi-val" style="color:var(--accent-emerald);">${st.totalMastered} / ${st.totalItems}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Owned Gear</div><div class="kpi-val" style="color:var(--accent-blue);">${st.totalOwned} / ${st.totalItems}</div></div>
+        <div class="kpi-box"><div class="kpi-label">Subsumed</div><div class="kpi-val" style="color:var(--accent-purple);">${st.subsumed} / 66</div></div>
+        <div class="kpi-box"><div class="kpi-label">Star Chart</div><div class="kpi-val">${st.nCount} / 14</div></div>
+        <div class="kpi-box"><div class="kpi-label">Steel Path</div><div class="kpi-val" style="color:var(--accent-purple);">${st.sCount} / 14</div></div>
+        <div class="kpi-box"><div class="kpi-label">Intrinsics</div><div class="kpi-val" style="color:var(--accent-gold);">${st.intrinsicsTotal} / 100</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span>QUICK ACTION VIEWS</span><span style="font-size:0.75rem; font-weight:500; color:var(--text-secondary);">Jump directly to filtered &amp; sorted views</span></h2>
+      <div class="qa-grid">
+        ${QUICK_ACTIONS.map(q => `<button class="qa-btn" onclick="runQuickAction('${q.id}')"><span class="qa-title">${q.icon} ${q.title}</span><span class="qa-desc">${q.desc}</span></button>`).join("")}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span>WHAT-IF MR SIMULATOR</span><button class="btn" style="padding:0.2rem 0.55rem; font-size:0.72rem;" onclick="appState.sim={w:0,f:0,r40:0,int:0,pl:0}; saveState(); renderActiveTab();">Reset Sim</button></h2>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0.55rem; align-items:center;">
+        <div class="kpi-box"><label class="kpi-label">Weapons (3k XP)</label><input type="number" min="0" value="${s.w}" class="input-field" style="width:100%; margin-top:0.2rem;" oninput="appState.sim.w=Math.max(0,+this.value||0); saveState(); renderActiveTab();" /></div>
+        <div class="kpi-box"><label class="kpi-label">Frames/Pets (6k)</label><input type="number" min="0" value="${s.f}" class="input-field" style="width:100%; margin-top:0.2rem;" oninput="appState.sim.f=Math.max(0,+this.value||0); saveState(); renderActiveTab();" /></div>
+        <div class="kpi-box"><label class="kpi-label">Rank 40 (4k XP)</label><input type="number" min="0" value="${s.r40}" class="input-field" style="width:100%; margin-top:0.2rem;" oninput="appState.sim.r40=Math.max(0,+this.value||0); saveState(); renderActiveTab();" /></div>
+        <div class="kpi-box"><label class="kpi-label">Intrinsics (1.5k)</label><input type="number" min="0" value="${s.int}" class="input-field" style="width:100%; margin-top:0.2rem;" oninput="appState.sim.int=Math.max(0,+this.value||0); saveState(); renderActiveTab();" /></div>
+        <div class="kpi-box"><label class="kpi-label">Planets (27,501)</label><input type="number" min="0" max="2" value="${s.pl}" class="input-field" style="width:100%; margin-top:0.2rem;" oninput="appState.sim.pl=Math.max(0,+this.value||0); saveState(); renderActiveTab();" /></div>
+        <div class="kpi-box" style="border-color:var(--accent-gold);"><div class="kpi-label">Simulated Rank</div><div style="font-family:'Rajdhani',sans-serif; font-size:1.35rem; font-weight:700; color:var(--accent-gold);">${rankTitle(simR)}</div><div style="font-size:0.72rem; color:var(--text-secondary);">${simXp.toLocaleString()} XP</div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span>17-CATEGORY MASTERY BREAKDOWN</span><span style="font-size:0.75rem; font-weight:500; color:var(--text-secondary);">Click any category row to jump to its checklist</span></h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Owned</th><th>Mastered</th><th>Completion</th><th>XP Earned / Max XP</th></tr></thead>
+          <tbody>
+            ${st.rows.map(r => `<tr class="clickable-row" onclick="switchTab('${r.tab}')"><td><strong>${r.label}</strong></td><td>${r.owned} / ${r.total}</td><td><strong style="color:var(--accent-emerald);">${r.mastered}</strong> / ${r.total}</td><td>${((r.xp / r.maxXp) * 100).toFixed(1)}%</td><td>${r.xp.toLocaleString()} / ${r.maxXp.toLocaleString()} XP</td></tr>`).join("")}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 8. GEAR LIST VIEW */
+function viewGear(tabId, cat, list, partLabels, hasSub) {
+  const fs = uiState.filters[tabId];
+  const pills = [
+    ["all", `All (${list.length})`], ["unmastered", "Unmastered"], ["owned", "Owned"], ["bpOwned", "Have BP"],
+    ["partial", "Missing Parts"], ["priority", "★ Priority"], ["farmable", "Unvaulted / Farmable"]
+  ];
+  if (hasSub) pills.push(["unsubsumed", "Need Subsume"]);
+
+  const indexed = list.map((it, idx) => ({ ...it, idx }));
+  let filtered = indexed.filter(it => {
+    const r = getRec(cat, it.name, it.note);
+    const dName = displayName(it.name);
+    if (fs.search && !`${dName} ${r.note || ""}`.toLowerCase().includes(fs.search.toLowerCase())) return false;
+    if (fs.filter === "unmastered" && r.m) return false;
+    if (fs.filter === "owned" && !r.o) return false;
+    if (fs.filter === "bpOwned" && (!r.bp || r.o || r.m)) return false;
+    if (fs.filter === "priority" && !r.star) return false;
+    if (fs.filter === "farmable" && isVaulted(it.name)) return false;
+    if (fs.filter === "unsubsumed" && (!it.sub || r.sub)) return false;
+    if (fs.filter === "partial") {
+      if (r.m || r.o) return false;
+      const ownedP = partOwnedCount(r, partLabels.length);
+      if (ownedP === 0 || ownedP >= partLabels.length + 1) return false;
+    }
+    return true;
+  });
+
+  filtered.sort((a, b) => {
+    const ra = getRec(cat, a.name, a.note), rb = getRec(cat, b.name, b.note);
+    if (fs.sort === "name-asc") return displayName(a.name).localeCompare(displayName(b.name));
+    if (fs.sort === "name-desc") return displayName(b.name).localeCompare(displayName(a.name));
+    if (fs.sort === "unmastered-first") return (ra.m === rb.m) ? a.idx - b.idx : (ra.m ? 1 : -1);
+    if (fs.sort === "priority-first") return (ra.star === rb.star) ? a.idx - b.idx : (rb.star ? 1 : -1);
+    if (fs.sort === "parts-desc") return partOwnedCount(rb, partLabels.length) - partOwnedCount(ra, partLabels.length) || a.idx - b.idx;
+    return a.idx - b.idx;
+  });
+
+  const colSpan = 6 + partLabels.length + (hasSub ? 1 : 0);
+  const rows = filtered.map(it => {
+    const r = getRec(cat, it.name, it.note);
+    const dName = displayName(it.name);
+    const esc = it.name.replace(/'/g, "\\'");
+    const isPrime = /prime|umbra/i.test(dName);
+    const vaulted = isVaulted(it.name);
+    const exp = !!uiState.expandedDrawers[`${cat}:${it.name}`];
+
+    let drawer = "";
+    if (exp) {
+      const rec = getRecipe(it.name);
+      const wiki = `https://wiki.warframe.com/w/${encodeURIComponent(dName.replace(/ /g, "_"))}`;
+      const comps = rec && rec.parts ? rec.parts.map(p => {
+        const done = !!r[p.key];
+        const mats = p.mats && Object.keys(p.mats).length
+          ? Object.entries(p.mats).map(([m, q]) => `<span class="mat-pill"><strong>${q.toLocaleString()}x</strong> ${escHtml(m)}</span>`).join("")
+          : `<span style="font-size:0.71rem; color:var(--text-muted);">No extra materials</span>`;
+        return `<div class="comp-card ${done ? "done" : ""}"><div style="display:flex; justify-content:space-between; font-weight:700;"><span>${escHtml(p.name)}</span><span style="color:${done ? "var(--accent-emerald)" : "var(--accent-gold)"};">${done ? "✓ Owned" : "Needed"}</span></div><div style="font-size:0.71rem; color:var(--text-secondary); margin-top:0.2rem;">📍 ${escHtml(p.source || "Dojo / Vendor / Quest")}</div><div style="margin-top:0.22rem;">${mats}</div></div>`;
+      }).join("") : `<div style="font-size:0.78rem; color:var(--text-secondary);">Source: <strong>Dojo / Vendor / Quest</strong> — Click <strong>Refresh Game Data</strong> or check the Warframe Wiki.</div>`;
+
+      drawer = `<tr class="drawer-row"><td colspan="${colSpan}"><div style="display:flex; justify-content:space-between; align-items:center;"><strong style="color:var(--accent-gold); font-size:0.8rem;">CRAFTING MATERIALS &amp; DROP SOURCES — ${escHtml(dName)}</strong><a href="${wiki}" target="_blank" rel="noopener noreferrer" class="btn btn-gold" style="padding:0.2rem 0.5rem; font-size:0.72rem; text-decoration:none;">Wiki ↗</a></div><div class="comp-grid">${comps}</div></td></tr>`;
+    }
+
+    return `
+      <tr class="${r.m ? "mastered-row" : ""}">
+        <td>
+          <button class="star-btn ${r.star ? "active" : ""}" onclick="getRec('${cat}','${esc}').star=!getRec('${cat}','${esc}').star; saveState(); renderActiveTab();">${r.star ? "★" : "☆"}</button>
+          <span style="${isPrime ? "color:var(--accent-gold); font-weight:700;" : "font-weight:600;"}">${escHtml(dName)}</span>
+          ${isPrime ? (vaulted ? `<span class="badge badge-vaulted" style="margin-left:0.3rem;">Vaulted</span>` : `<span class="badge badge-unvaulted" style="margin-left:0.3rem;">Unvaulted</span>`) : ""}
+          ${dName === "Paracesis" ? `<span class="badge badge-r40" style="margin-left:0.3rem;">R40</span>` : ""}
+        </td>
+        <td data-label="Mastered" style="text-align:center;"><input type="checkbox" class="wf-cb" ${r.m ? "checked" : ""} onchange="getRec('${cat}','${esc}').m=this.checked; saveState(); renderActiveTab();" /></td>
+        <td data-label="Owned" style="text-align:center;"><input type="checkbox" class="wf-cb owned" ${r.o ? "checked" : ""} onchange="getRec('${cat}','${esc}').o=this.checked; saveState(); renderActiveTab();" /></td>
+        <td data-label="BP" style="text-align:center;"><input type="checkbox" class="wf-cb part" ${r.bp ? "checked" : ""} onchange="getRec('${cat}','${esc}').bp=this.checked; saveState(); renderActiveTab();" /></td>
+        ${partLabels.map((lbl, i) => `<td data-label="${lbl}" style="text-align:center;"><input type="checkbox" class="wf-cb part" ${r[`p${i + 1}`] ? "checked" : ""} onchange="getRec('${cat}','${esc}').p${i + 1}=this.checked; saveState(); renderActiveTab();" /></td>`).join("")}
+        ${hasSub ? `<td data-label="Subsumed" style="text-align:center;">${it.sub ? `<input type="checkbox" class="wf-cb subsume" ${r.sub ? "checked" : ""} onchange="getRec('${cat}','${esc}').sub=this.checked; saveState(); renderActiveTab();" />` : `<span style="font-size:0.7rem; color:var(--text-muted);">N/A</span>`}</td>` : ""}
+        <td data-label="Foundry"><button class="btn" style="padding:0.22rem 0.5rem; font-size:0.72rem;" onclick="uiState.expandedDrawers['${cat}:${esc}']=!uiState.expandedDrawers['${cat}:${esc}']; renderActiveTab();">${exp ? "▾ Hide" : "⚙ Mats & Drops"}</button></td>
+        <td data-label="Notes" style="min-width:185px;"><input type="text" class="input-field" style="width:100%; padding:0.25rem 0.48rem; font-size:0.76rem;" value="${escHtml(r.note || "")}" placeholder="Source / note..." onchange="getRec('${cat}','${esc}').note=this.value; saveState();" /></td>
+      </tr>${drawer}
+    `;
+  }).join("");
+
+  return `
+    <div class="card">
+      ${uiState.banner ? `<div class="active-view-banner"><span>Active Quick View: <strong>${escHtml(uiState.banner)}</strong></span><button class="btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;" onclick="uiState.banner=null; uiState.filters['${tabId}']={filter:'all',sort:'default',search:''}; renderActiveTab();">Clear View</button></div>` : ""}
+      <div class="toolbar">
+        <div class="filter-pills">${pills.map(([id, lbl]) => `<button class="pill ${fs.filter === id ? "active" : ""}" onclick="uiState.filters['${tabId}'].filter='${id}'; uiState.banner=null; renderActiveTab();">${lbl}</button>`).join("")}</div>
+        <div class="search-sort-group">
+          <input type="text" class="input-field" placeholder="Search..." value="${escHtml(fs.search)}" oninput="uiState.filters['${tabId}'].search=this.value; renderActiveTab();" />
+          <select class="select-field" onchange="uiState.filters['${tabId}'].sort=this.value; renderActiveTab();">
+            <option value="default" ${fs.sort === "default" ? "selected" : ""}>Default Order</option>
+            <option value="name-asc" ${fs.sort === "name-asc" ? "selected" : ""}>Name A–Z</option>
+            <option value="name-desc" ${fs.sort === "name-desc" ? "selected" : ""}>Name Z–A</option>
+            <option value="unmastered-first" ${fs.sort === "unmastered-first" ? "selected" : ""}>Unmastered First</option>
+            <option value="priority-first" ${fs.sort === "priority-first" ? "selected" : ""}>★ Priority First</option>
+            <option value="parts-desc" ${fs.sort === "parts-desc" ? "selected" : ""}>Most Parts Owned</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="responsive-cards">
+          <thead><tr><th>Item (${filtered.length}/${list.length})</th><th style="text-align:center;">Mastered</th><th style="text-align:center;">Owned</th><th style="text-align:center;">BP</th>${partLabels.map(l => `<th style="text-align:center;">${l}</th>`).join("")}${hasSub ? `<th style="text-align:center;">Subsumed</th>` : ""}<th>Foundry</th><th>Acquisition / Notes</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="${colSpan}" style="text-align:center; padding:1.2rem; color:var(--text-muted);">No matching items.</td></tr>`}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 9. MASTERY & MISC VIEW */
+function viewMisc() {
+  const fs = uiState.filters["tab-misc"];
+  const d = Math.min(50, Math.max(0, Number(appState.intrinsics.drifter) || 0));
+  const r = Math.min(50, Math.max(0, Number(appState.intrinsics.railjack) || 0));
+  const secs = [
+    ["adv", "Adversary Weapons (Kuva / Tenet / Coda • 4,000 XP)", true],
+    ["rob", "Robotic Weapons (3,000 XP)", false],
+    ["veh", "Vehicles + Plexus (6,000 XP)", false],
+    ["nec", "Necramechs (8,000 XP)", false],
+    ["ag",  "Arch-Guns (3,000 XP)", false],
+    ["am",  "Arch-Melees (3,000 XP)", false],
+    ["amp", "Amps (3,000 XP)", false],
+    ["mod", "Modular Weapons (3,000 XP)", false]
+  ];
+
+  return `
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:1.1rem; margin-bottom:1.1rem;">
+      <div class="card" style="margin-bottom:0;">
+        <h2>INTRINSICS (1,500 XP PER RANK)</h2>
+        <div class="kpi-box" style="margin-bottom:0.65rem;">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:0.3rem;"><strong>Drifter Intrinsics</strong><span style="color:var(--accent-gold); font-weight:700;">${d}/50 (${(d * 1500).toLocaleString()} XP)</span></div>
+          <input type="range" min="0" max="50" value="${d}" style="width:100%;" oninput="appState.intrinsics.drifter=+this.value; saveState(); renderActiveTab();" />
+        </div>
+        <div class="kpi-box">
+          <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:0.3rem;"><strong>Railjack Intrinsics</strong><span style="color:var(--accent-gold); font-weight:700;">${r}/50 (${(r * 1500).toLocaleString()} XP)</span></div>
+          <input type="range" min="0" max="50" value="${r}" style="width:100%;" oninput="appState.intrinsics.railjack=+this.value; saveState(); renderActiveTab();" />
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:0;">
+        <h2><span>STAR CHART &amp; STEEL PATH (27,501 XP EACH)</span><div><button class="btn btn-emerald" style="padding:0.18rem 0.45rem; font-size:0.7rem;" onclick="RAW.planets.forEach(p=>appState.starchart[p[0]]=true); saveState(); renderActiveTab();">All Normal</button> <button class="btn" style="padding:0.18rem 0.45rem; font-size:0.7rem;" onclick="RAW.planets.forEach(p=>appState.steelpath[p[0]]=true); saveState(); renderActiveTab();">All SP</button></div></h2>
+        <div class="table-wrap" style="max-height:230px;">
+          <table>
+            <thead><tr><th>Planet</th><th>XP</th><th style="text-align:center;">Normal</th><th style="text-align:center;">Steel Path</th></tr></thead>
+            <tbody>${RAW.planets.map(([p, xp]) => `<tr><td><strong>${p}</strong></td><td>${xp.toLocaleString()}</td><td style="text-align:center;"><input type="checkbox" class="wf-cb" ${appState.starchart[p] ? "checked" : ""} onchange="appState.starchart['${p}']=this.checked; saveState(); renderActiveTab();" /></td><td style="text-align:center;"><input type="checkbox" class="wf-cb subsume" ${appState.steelpath[p] ? "checked" : ""} onchange="appState.steelpath['${p}']=this.checked; saveState(); renderActiveTab();" /></td></tr>`).join("")}</tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toolbar" style="margin-bottom:0;">
+        <div class="filter-pills">${["all", "unmastered", "owned", "priority"].map(id => `<button class="pill ${fs.filter === id ? "active" : ""}" onclick="uiState.filters['tab-misc'].filter='${id}'; renderActiveTab();">${id === "priority" ? "★ Priority" : id[0].toUpperCase() + id.slice(1)}</button>`).join("")}</div>
+        <input type="text" class="input-field" placeholder="Search misc gear..." value="${escHtml(fs.search)}" oninput="uiState.filters['tab-misc'].search=this.value; renderActiveTab();" />
+      </div>
+    </div>
+
+    ${secs.map(([key, title, hasEl]) => {
+      const items = RAW[key].filter(n => {
+        const rec = getRec(key, n);
+        if (fs.search && !n.toLowerCase().includes(fs.search.toLowerCase())) return false;
+        if (fs.filter === "unmastered" && rec.m) return false;
+        if (fs.filter === "owned" && !rec.o) return false;
+        if (fs.filter === "priority" && !rec.star) return false;
+        return true;
+      });
+      const mCount = RAW[key].filter(n => getRec(key, n).m).length;
+      return `
+        <div class="card">
+          <h2><span>${title}</span><span style="color:var(--accent-emerald); font-size:0.9rem;">${mCount} / ${RAW[key].length} Mastered</span></h2>
+          <div class="table-wrap">
+            <table class="responsive-cards">
+              <thead><tr><th>Item</th><th style="text-align:center;">Mastered</th><th style="text-align:center;">Owned</th>${hasEl ? `<th>Valence Element</th>` : ""}<th>Notes</th></tr></thead>
+              <tbody>${items.map(n => {
+                const rec = getRec(key, n), esc = n.replace(/'/g, "\\'");
+                return `<tr class="${rec.m ? "mastered-row" : ""}"><td><button class="star-btn ${rec.star ? "active" : ""}" onclick="getRec('${key}','${esc}').star=!getRec('${key}','${esc}').star; saveState(); renderActiveTab();">${rec.star ? "★" : "☆"}</button><strong>${escHtml(n)}</strong></td><td data-label="Mastered" style="text-align:center;"><input type="checkbox" class="wf-cb" ${rec.m ? "checked" : ""} onchange="getRec('${key}','${esc}').m=this.checked; saveState(); renderActiveTab();" /></td><td data-label="Owned" style="text-align:center;"><input type="checkbox" class="wf-cb owned" ${rec.o ? "checked" : ""} onchange="getRec('${key}','${esc}').o=this.checked; saveState(); renderActiveTab();" /></td>${hasEl ? `<td data-label="Element"><select class="select-field" style="padding:0.22rem;" onchange="getRec('${key}','${esc}').el=this.value; saveState();">${ELEMENTS.map(el => `<option ${rec.el === el ? "selected" : ""}>${el}</option>`).join("")}</select></td>` : ""}<td data-label="Notes"><input type="text" class="input-field" style="width:100%; padding:0.22rem 0.45rem;" value="${escHtml(rec.note || "")}" onchange="getRec('${key}','${esc}').note=this.value; saveState();" /></td></tr>`;
+              }).join("")}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }).join("")}
+  `;
+}
+
+/* 10. CRAFTING / FOUNDRY VIEW */
+function viewCrafting() {
+  const fs = uiState.filters["tab-crafting"];
+  let list = computeFoundry(fs.filter);
+  if (fs.search) {
+    const q = fs.search.toLowerCase();
+    list = list.filter(r => r.name.toLowerCase().includes(q) || r.source.toLowerCase().includes(q) || r.usedBy.some(u => u.item.toLowerCase().includes(q)));
+  }
+  list.sort((a, b) => fs.sort === "name-asc" ? a.name.localeCompare(b.name) : (b.deficit - a.deficit || b.totalReq - a.totalReq));
+
+  const rows = list.map(r => {
+    const esc = r.name.replace(/'/g, "\\'");
+    const exp = !!uiState.expandedResources[r.name];
+    const wiki = `https://wiki.warframe.com/w/${encodeURIComponent(r.name.replace(/ /g, "_"))}`;
+    const sub = exp ? `<tr class="drawer-row"><td colspan="5"><div style="font-size:0.74rem; font-weight:700; color:var(--accent-gold); margin-bottom:0.25rem;">USED BY UNCRAFTED PARTS:</div>${r.usedBy.map(u => `<span class="mat-pill"><strong>${escHtml(u.item)}</strong> (${escHtml(u.part)}): <strong>${u.qty.toLocaleString()}</strong></span>`).join("")}</td></tr>` : "";
+    return `
+      <tr>
+        <td><div style="display:flex; justify-content:space-between; gap:0.5rem;"><strong>${escHtml(r.name)}</strong><a href="${wiki}" target="_blank" rel="noopener noreferrer" style="font-size:0.72rem; color:var(--accent-gold); text-decoration:none;">Wiki ↗</a></div><div style="font-size:0.73rem; color:var(--text-secondary);">📍 ${escHtml(r.source)}</div></td>
+        <td data-label="Total Required" style="font-weight:700;">${r.totalReq.toLocaleString()}</td>
+        <td data-label="In Inventory"><input type="number" min="0" class="input-field" style="width:90px;" value="${r.owned}" onchange="appState.inventoryMats['${esc}']=Math.max(0,+this.value||0); saveState(); renderActiveTab();" /></td>
+        <td data-label="Deficit" style="font-weight:700; color:${r.deficit > 0 ? "var(--accent-crimson)" : "var(--accent-emerald)"};">${r.deficit > 0 ? r.deficit.toLocaleString() : "✓ Ready"}</td>
+        <td data-label="Used By"><button class="btn" style="padding:0.22rem 0.5rem; font-size:0.72rem;" onclick="uiState.expandedResources['${esc}']=!uiState.expandedResources['${esc}']; renderActiveTab();">${exp ? "▾ Hide" : `▸ ${r.usedBy.length} part(s)`}</button></td>
+      </tr>${sub}
+    `;
+  }).join("");
+
+  return `
+    <div class="card">
+      <h2><span>FOUNDRY RESOURCE DEFICITS &amp; VERIFIED FARM SOURCES</span><span style="font-size:0.75rem; font-weight:500; color:var(--text-secondary);">Subtracts checked parts &amp; syncs inventory with AlecaFrame</span></h2>
+      ${uiState.banner ? `<div class="active-view-banner"><span>Active Quick View: <strong>${escHtml(uiState.banner)}</strong></span><button class="btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;" onclick="uiState.banner=null; uiState.filters['tab-crafting']={filter:'all',sort:'deficit-desc',search:''}; renderActiveTab();">Clear View</button></div>` : ""}
+      <div class="toolbar">
+        <div class="filter-pills">
+          <button class="pill ${fs.filter === "all" ? "active" : ""}" onclick="uiState.filters['tab-crafting'].filter='all'; uiState.banner=null; renderActiveTab();">All Uncrafted</button>
+          <button class="pill ${fs.filter === "bpOwned" ? "active" : ""}" onclick="uiState.filters['tab-crafting'].filter='bpOwned'; uiState.banner=null; renderActiveTab();">Blueprints Owned</button>
+          <button class="pill ${fs.filter === "priority" ? "active" : ""}" onclick="uiState.filters['tab-crafting'].filter='priority'; uiState.banner=null; renderActiveTab();">★ Priority Targets</button>
+        </div>
+        <div class="search-sort-group">
+          <input type="text" class="input-field" placeholder="Search material or node..." value="${escHtml(fs.search)}" oninput="uiState.filters['tab-crafting'].search=this.value; renderActiveTab();" />
+          <select class="select-field" onchange="uiState.filters['tab-crafting'].sort=this.value; renderActiveTab();">
+            <option value="deficit-desc" ${fs.sort === "deficit-desc" ? "selected" : ""}>Highest Deficit</option>
+            <option value="name-asc" ${fs.sort === "name-asc" ? "selected" : ""}>Name A–Z</option>
+          </select>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="responsive-cards">
+          <thead><tr><th>Material &amp; Farm Source</th><th>Total Required</th><th>In Inventory</th><th>Deficit</th><th>Used By</th></tr></thead>
+          <tbody>${rows || `<tr><td colspan="5" style="text-align:center; padding:1.2rem; color:var(--text-muted);">No material deficits found.</td></tr>`}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+/* 11. INCARNONS, ARCANES & RIVENS VIEWS */
+function viewIncarnons() {
+  const fs = uiState.filters["tab-incarnons"];
+  const list = RAW.inc.filter(([n, acq, note]) => {
+    const r = getIncRec(n, note);
+    if (fs.search && !`${n} ${acq} ${r.note || ""}`.toLowerCase().includes(fs.search.toLowerCase())) return false;
+    if (fs.filter === "unowned" && r.o) return false;
+    if (fs.filter === "uninstalled" && r.i) return false;
+    return true;
+  });
+  return `
+    <div class="card">
+      ${uiState.banner ? `<div class="active-view-banner"><span>Active Quick View: <strong>${escHtml(uiState.banner)}</strong></span><button class="btn" style="padding:0.2rem 0.5rem; font-size:0.72rem;" onclick="uiState.banner=null; uiState.filters['tab-incarnons']={filter:'all',sort:'default',search:''}; renderActiveTab();">Clear View</button></div>` : ""}
+      <div class="toolbar">
+        <div class="filter-pills">
+          <button class="pill ${fs.filter === "all" ? "active" : ""}" onclick="uiState.filters['tab-incarnons'].filter='all'; renderActiveTab();">All (${RAW.inc.length})</button>
+          <button class="pill ${fs.filter === "unowned" ? "active" : ""}" onclick="uiState.filters['tab-incarnons'].filter='unowned'; renderActiveTab();">Unowned</button>
+          <button class="pill ${fs.filter === "uninstalled" ? "active" : ""}" onclick="uiState.filters['tab-incarnons'].filter='uninstalled'; renderActiveTab();">Uninstalled</button>
+        </div>
+        <input type="text" class="input-field" placeholder="Search Incarnon..." value="${escHtml(fs.search)}" oninput="uiState.filters['tab-incarnons'].search=this.value; renderActiveTab();" />
+      </div>
+      <div class="table-wrap">
+        <table class="responsive-cards">
+          <thead><tr><th>Weapon</th><th>Acquisition</th><th style="text-align:center;">Owned</th><th style="text-align:center;">Installed</th><th style="text-align:center;">Unlocked All</th><th>Notes</th></tr></thead>
+          <tbody>${list.map(([n, acq, note]) => {
+            const r = getIncRec(n, note), esc = n.replace(/'/g, "\\'");
+            return `<tr class="${r.u ? "mastered-row" : ""}"><td><strong>${escHtml(n)}</strong></td><td data-label="Acquisition"><span class="badge badge-prime">${escHtml(acq)}</span></td><td data-label="Owned" style="text-align:center;"><input type="checkbox" class="wf-cb owned" ${r.o ? "checked" : ""} onchange="getIncRec('${esc}').o=this.checked; saveState(); renderActiveTab();" /></td><td data-label="Installed" style="text-align:center;"><input type="checkbox" class="wf-cb part" ${r.i ? "checked" : ""} onchange="getIncRec('${esc}').i=this.checked; saveState(); renderActiveTab();" /></td><td data-label="Unlocked" style="text-align:center;"><input type="checkbox" class="wf-cb" ${r.u ? "checked" : ""} onchange="getIncRec('${esc}').u=this.checked; saveState(); renderActiveTab();" /></td><td data-label="Notes"><input type="text" class="input-field" style="width:100%; padding:0.22rem;" value="${escHtml(r.note || "")}" onchange="getIncRec('${esc}').note=this.value; saveState();" /></td></tr>`;
+          }).join("")}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function viewArcanes() {
+  const fs = uiState.filters["tab-arcanes"];
+  const cols = ["All", ...new Set(RAW.arc.map(a => a[1]))];
+  const list = RAW.arc.filter(a => {
+    const [, col, rar, n, , note, src, , maxR] = a;
+    const r = getArcRec(n, note);
+    if (fs.col !== "All" && col !== fs.col) return false;
+    if (fs.search && !`${n} ${col} ${src} ${r.note || ""}`.toLowerCase().includes(fs.search.toLowerCase())) return false;
+    if (fs.filter === "incomplete" && r.rank >= maxR) return false;
+    if (fs.filter === "maxed" && r.rank < maxR) return false;
+    return true;
+  });
+  return `
+    <div class="card">
+      <div class="toolbar">
+        <div class="filter-pills">
+          <button class="pill ${fs.filter === "all" ? "active" : ""}" onclick="uiState.filters['tab-arcanes'].filter='all'; renderActiveTab();">All (${RAW.arc.length})</button>
+          <button class="pill ${fs.filter === "incomplete" ? "active" : ""}" onclick="uiState.filters['tab-arcanes'].filter='incomplete'; renderActiveTab();">Incomplete</button>
+          <button class="pill ${fs.filter === "maxed" ? "active" : ""}" onclick="uiState.filters['tab-arcanes'].filter='maxed'; renderActiveTab();">Maxed</button>
+          <select class="select-field" style="padding:0.25rem;" onchange="uiState.filters['tab-arcanes'].col=this.value; renderActiveTab();">${cols.map(c => `<option value="${c}" ${fs.col === c ? "selected" : ""}>${c}</option>`).join("")}</select>
+        </div>
+        <input type="text" class="input-field" placeholder="Search Arcane..." value="${escHtml(fs.search)}" oninput="uiState.filters['tab-arcanes'].search=this.value; renderActiveTab();" />
+      </div>
+      <div class="table-wrap">
+        <table class="responsive-cards">
+          <thead><tr><th>Arcane</th><th>Collection</th><th>Rank</th><th>Copies Needed</th><th>Source &amp; Cost</th><th>Notes</th></tr></thead>
+          <tbody>${list.map(a => {
+            const [, col, rar, n, need, note, src, cost, maxR] = a;
+            const r = getArcRec(n, note), esc = n.replace(/'/g, "\\'");
+            const owned = r.rank < 0 ? 0 : ((r.rank + 1) * (r.rank + 2)) / 2;
+            const rem = Math.max(0, need - owned);
+            let opts = `<option value="-1" ${r.rank === -1 ? "selected" : ""}>Unowned</option>`;
+            for (let i = 0; i <= maxR; i++) opts += `<option value="${i}" ${r.rank === i ? "selected" : ""}>Rank ${i}${i === maxR ? " (MAX)" : ""}</option>`;
+            return `<tr class="${r.rank >= maxR ? "mastered-row" : ""}"><td><strong>${escHtml(n)}</strong> <span class="badge badge-prime">${rar}</span></td><td data-label="Collection">${escHtml(col)}</td><td data-label="Rank"><select class="select-field" style="padding:0.22rem;" onchange="getArcRec('${esc}').rank=+this.value; saveState(); renderActiveTab();">${opts}</select></td><td data-label="Needed" style="font-weight:700; color:${rem === 0 ? "var(--accent-emerald)" : "var(--text-primary)"};">${rem === 0 ? "MAXED" : `${rem} / ${need}`}</td><td data-label="Source" style="font-size:0.75rem; color:var(--text-secondary);">${escHtml(src)} (${escHtml(cost)})</td><td data-label="Notes"><input type="text" class="input-field" style="width:100%; padding:0.22rem;" value="${escHtml(r.note || "")}" onchange="getArcRec('${esc}').note=this.value; saveState();" /></td></tr>`;
+          }).join("")}</tbody>
+        </table>
+      </div>
+    </div>
+  `;
+}
+
+function viewRivens() {
+  return `
+    <div class="card">
+      <h2><span>RIVEN MOD TRACKER</span><button class="btn btn-gold" onclick="appState.rivens.push({id:Date.now().toString(36),weapon:'',action:'Keep',stats:'',rolls:0,note:''}); saveState(); renderActiveTab();">+ Add Riven</button></h2>
+      <div class="table-wrap">
+        <table class="responsive-cards">
+          <thead><tr><th>Weapon</th><th>Action</th><th>Stats</th><th>Rolls</th><th>Notes</th><th></th></tr></thead>
+          <tbody>${appState.rivens.map(r => `<tr><td data-label="Weapon"><input type="text" class="input-field" style="width:100%;" value="${escHtml(r.weapon)}" onchange="appState.rivens.find(x=>x.id==='${r.id}').weapon=this.value; saveState();" /></td><td data-label="Action"><select class="select-field" onchange="appState.rivens.find(x=>x.id==='${r.id}').action=this.value; saveState();"><option ${r.action==="Keep"?"selected":""}>Keep</option><option ${r.action==="Sell"?"selected":""}>Sell</option><option ${r.action==="Roll"?"selected":""}>Roll</option></select></td><td data-label="Stats"><input type="text" class="input-field" style="width:100%;" value="${escHtml(r.stats)}" onchange="appState.rivens.find(x=>x.id==='${r.id}').stats=this.value; saveState();" /></td><td data-label="Rolls"><input type="number" class="input-field" style="width:70px;" value="${r.rolls}" onchange="appState.rivens.find(x=>x.id==='${r.id}').rolls=+this.value||0; saveState();" /></td><td data-label="Notes"><input type="text" class="input-field" style="width:100%;" value="${escHtml(r.note)}" onchange="appState.rivens.find(x=>x.id==='${r.id}').note=this.value; saveState();" /></td><td><button class="btn btn-crimson" style="padding:0.2rem 0.45rem;" onclick="appState.rivens=appState.rivens.filter(x=>x.id!=='${r.id}'); saveState(); renderActiveTab();">✕</button></td></tr>`).join("") || `<tr><td colspan="6" style="text-align:center; padding:1rem; color:var(--text-muted);">No Rivens logged yet.</td></tr>`}</tbody>
+        </table>
+      </div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(290px, 1fr)); gap:1.1rem;">
+      <div class="card"><h2>TRADING TO FRIENDS</h2><textarea rows="5" class="input-field" style="width:100%;" oninput="appState.notes.trading=this.value; saveState();">${escHtml(appState.notes.trading)}</textarea></div>
+      <div class="card"><h2>FARMING TO SELL (PLATINUM)</h2><textarea rows="5" class="input-field" style="width:100%;" oninput="appState.notes.farming=this.value; saveState();">${escHtml(appState.notes.farming)}</textarea></div>
+    </div>
+  `;
+}
+
+/* 12. ALECAFRAME lastData.dat DECRYPTION & PERSISTENT HANDLE */
+const ALECA_KEY = new Uint8Array([76, 69, 79, 45, 65, 76, 69, 67, 9, 69, 79, 45, 65, 76, 69, 67]);
+const ALECA_IV  = new Uint8Array([49, 50, 70, 71, 66, 51, 54, 45, 76, 69, 51, 45, 113, 61, 57, 0]);
+
+async function decryptAleca(buf) {
+  try {
+    if (new TextDecoder().decode(buf.slice(0, 32)).trim().startsWith("{")) return JSON.parse(new TextDecoder().decode(buf));
+  } catch (_) {}
+  const key = await crypto.subtle.importKey("raw", ALECA_KEY, { name: "AES-CBC" }, false, ["decrypt"]);
+  const dec = await crypto.subtle.decrypt({ name: "AES-CBC", iv: ALECA_IV }, key, buf);
+  return JSON.parse(new TextDecoder().decode(dec));
+}
+
+function buildIndex() {
+  const m = new Map();
+  const add = (cat, n, high) => m.set(canon(n), { cat, name: n, high });
+  RAW.wf.forEach(([n]) => add("wf", n, true));
+  RAW.pri.forEach(([n]) => add("pri", n, false));
+  RAW.sec.forEach(n => add("sec", n, false));
+  RAW.mel.forEach(([n]) => add("mel", n, false));
+  RAW.comp.forEach(n => add("comp", n, true));
+  ["adv", "rob", "veh", "nec", "ag", "am", "amp", "mod"].forEach(k => RAW[k].forEach(n => add(k, n, k === "veh" || k === "nec")));
+  return m;
+}
+
+function resolvePath(path, idx) {
+  if (!path || typeof path !== "string") return null;
+  const segs = path.split("/").filter(Boolean);
+  if (!segs.length) return null;
+  const tail = segs[segs.length - 1].replace(/(Blueprint|Component|Suit|Weapon)$/i, "");
+  return idx.get(canon(tail)) || (segs.length >= 2 ? idx.get(canon(segs[segs.length - 2] + tail)) : null);
+}
+
+function applyAlecaSnapshot(raw) {
+  const inv = raw.InventoryJson ? (typeof raw.InventoryJson === "string" ? JSON.parse(raw.InventoryJson) : raw.InventoryJson) : raw;
+  const idx = buildIndex();
+  let newM = 0, newO = 0;
+
+  if (Array.isArray(inv.XPInfo)) {
+    inv.XPInfo.forEach(x => {
+      const m = resolvePath(x.ItemType, idx);
+      if (m && (x.XP || 0) >= (m.high ? 900000 : 450000)) {
+        const r = getRec(m.cat, m.name);
+        if (!r.m) { r.m = true; newM++; }
+      }
+    });
+  }
+  ["Suits", "LongGuns", "Pistols", "Melee", "Sentinels", "KubrowPets", "MoaPets", "SpaceSuits", "SpaceGuns", "SpaceMelee", "Hoverboards", "MechSuits", "OperatorAmps"].forEach(k => {
+    if (!Array.isArray(inv[k])) return;
+    inv[k].forEach(o => {
+      const m = resolvePath(typeof o === "string" ? o : o.ItemType, idx);
+      if (m) { const r = getRec(m.cat, m.name); if (!r.o) { r.o = true; newO++; } }
+    });
+  });
+  if (Array.isArray(inv.Recipes)) inv.Recipes.forEach(r => { const m = resolvePath(r.ItemType, idx); if (m) getRec(m.cat, m.name).bp = true; });
+  if (Array.isArray(inv.PendingRecipes)) inv.PendingRecipes.forEach(r => { const m = resolvePath(r.ItemType, idx); if (m) getRec(m.cat, m.name).bp = true; });
+  if (Array.isArray(inv.MiscItems)) {
+    inv.MiscItems.forEach(mi => {
+      const tail = (mi.ItemType || "").split("/").pop() || "";
+      const readable = tail.replace(/([a-z])([A-Z])/g, "$1 $2").trim();
+      if (typeof mi.ItemCount === "number") appState.inventoryMats[readable] = mi.ItemCount;
+    });
+  }
+  if (inv.InfestedFoundry && Array.isArray(inv.InfestedFoundry.ConsumedSuits)) {
+    inv.InfestedFoundry.ConsumedSuits.forEach(s => { const m = resolvePath(typeof s === "string" ? s : s.ItemType, idx); if (m && m.cat === "wf") getRec("wf", m.name).sub = true; });
+  }
+  if (inv.PlayerSkills) {
+    const ps = inv.PlayerSkills;
+    const rj = (ps.LPS_TACTICAL || 0) + (ps.LPS_PILOTING || 0) + (ps.LPS_GUNNERY || 0) + (ps.LPS_ENGINEERING || 0) + (ps.LPS_COMMAND || 0);
+    const dr = (ps.LPS_DRIFT_COMBAT || 0) + (ps.LPS_DRIFT_RIDING || 0) + (ps.LPS_DRIFT_OPPORTUNITY || 0) + (ps.LPS_DRIFT_ENDURANCE || 0);
+    if (rj > 0) appState.intrinsics.railjack = Math.min(50, rj);
+    if (dr > 0) appState.intrinsics.drifter = Math.min(50, dr);
+  }
+  appState.lastSync = new Date().toLocaleString();
+  saveState();
+  refreshAlecaUI();
+  renderActiveTab();
+  showToast(`AlecaFrame synced: +${newM} Mastered, +${newO} Owned.`);
+}
+
+function openHandleDb() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open(DB_NAME, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore(DB_STORE);
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function saveHandle(h) {
+  const db = await openHandleDb();
+  const tx = db.transaction(DB_STORE, "readwrite");
+  tx.objectStore(DB_STORE).put(h, "lastData");
+}
+async function loadHandle() {
+  try {
+    const db = await openHandleDb();
+    return new Promise(res => {
+      const r = db.transaction(DB_STORE, "readonly").objectStore(DB_STORE).get("lastData");
+      r.onsuccess = () => res(r.result || null);
+      r.onerror = () => res(null);
+    });
+  } catch (_) { return null; }
+}
+function refreshAlecaUI() {
+  const btn = document.getElementById("btnUpdateAleca"), strip = document.getElementById("alecaStatusStrip");
+  if (savedFileHandle) {
+    btn.disabled = false; strip.classList.add("visible");
+    document.getElementById("linkedFileName").textContent = savedFileHandle.name;
+    document.getElementById("lastSyncTime").textContent = appState.lastSync || "Ready";
+  } else {
+    btn.disabled = true; strip.classList.remove("visible");
+  }
+}
+async function linkAlecaFile() {
+  if (!window.showOpenFilePicker) { document.getElementById("inputBrowseAleca").click(); return; }
+  try {
+    const [h] = await window.showOpenFilePicker({ multiple: false });
+    if (!h) return;
+    savedFileHandle = h;
+    await saveHandle(h);
+    refreshAlecaUI();
+    await updateFromLinkedAleca();
+  } catch (e) { if (e.name !== "AbortError") showToast("Select your Documents\\Warframe\\lastData.dat mirror."); }
+}
+async function updateFromLinkedAleca() {
+  if (!savedFileHandle) return;
+  try {
+    if ((await savedFileHandle.queryPermission({ mode: "read" })) !== "granted" && (await savedFileHandle.requestPermission({ mode: "read" })) !== "granted") return;
+    const f = await savedFileHandle.getFile();
+    applyAlecaSnapshot(await decryptAleca(await f.arrayBuffer()));
+  } catch (_) { showToast("Failed to decrypt linked lastData.dat."); }
+}
+async function unlinkAlecaFile() {
+  savedFileHandle = null;
+  const db = await openHandleDb();
+  db.transaction(DB_STORE, "readwrite").objectStore(DB_STORE).delete("lastData");
+  refreshAlecaUI();
+}
+async function handleBrowseAleca(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  try { applyAlecaSnapshot(await decryptAleca(await f.arrayBuffer())); } catch (_) { showToast("Could not decrypt selected file."); }
+  ev.target.value = "";
+}
+
+/* 13. SYNC & BACKUP MODAL */
+function openSyncModal() {
+  const bytes = new TextEncoder().encode(JSON.stringify(appState));
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  document.getElementById("exportSyncArea").value = btoa(bin);
+  document.getElementById("syncModal").classList.add("open");
+}
+function closeSyncModal() { document.getElementById("syncModal").classList.remove("open"); }
+function copySyncCode() {
+  const el = document.getElementById("exportSyncArea");
+  el.select(); el.setSelectionRange(0, 999999); document.execCommand("copy");
+  showToast("Sync code copied!");
+}
+function importSyncCode() {
+  try {
+    const bin = atob(document.getElementById("importSyncArea").value.trim());
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const p = JSON.parse(new TextDecoder().decode(bytes));
+    if (!p || !p.items) throw new Error();
+    appState = { ...appState, ...p }; saveState(); renderActiveTab(); closeSyncModal();
+    showToast("Sync code applied!");
+  } catch (_) { showToast("Invalid sync code."); }
+}
+function downloadJsonBackup() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" }));
+  const a = document.createElement("a"); a.href = url; a.download = `tenno-codex-${new Date().toISOString().slice(0, 10)}.json`; a.click();
+  URL.revokeObjectURL(url);
+}
+function handleJsonRestore(ev) {
+  const f = ev.target.files && ev.target.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = e => {
+    try {
+      const p = JSON.parse(e.target.result);
+      if (!p || !p.items) throw new Error();
+      appState = { ...appState, ...p }; saveState(); renderActiveTab(); closeSyncModal(); showToast("Backup restored!");
+    } catch (_) { showToast("Invalid JSON backup."); }
+  };
+  r.readAsText(f); ev.target.value = "";
+}
+function openResetConfirm() { closeSyncModal(); document.getElementById("resetModal").classList.add("open"); }
+function closeResetConfirm() { document.getElementById("resetModal").classList.remove("open"); }
+function executeResetAll() {
+  localStorage.removeItem(STORAGE_KEY);
+  appState = { items: {}, intrinsics: { drifter: 0, railjack: 0 }, starchart: {}, steelpath: {}, incarnons: {}, arcanes: {}, inventoryMats: {}, rivens: [], notes: { trading: "", farming: "" }, sim: { w: 0, f: 0, r40: 0, int: 0, pl: 0 }, lastSync: null };
+  saveState(); closeResetConfirm(); renderActiveTab(); showToast("All Tenno Codex data reset.");
+}
+
+/* 14. BOOTSTRAP */
+window.addEventListener("DOMContentLoaded", async () => {
+  try {
+    if (/Android/i.test(navigator.userAgent)) document.body.classList.add("is-android-device");
+    applyResolvedTheme();
+    RAW = JSON.parse(document.getElementById("tennoCodexData").textContent);
+    loadState();
+    loadWfcdCache();
+    renderNav();
+    renderActiveTab();
+    savedFileHandle = await loadHandle();
+    refreshAlecaUI();
+    if (!localStorage.getItem(WFCD_CACHE_KEY)) refreshWfcdData(false);
+  } catch (err) {
+    document.getElementById("mainViewport").innerHTML = `<div class="card"><h2>Load Error</h2><p>${escHtml(err.message)}</p></div>`;
+  }
+});
+
+window.addEventListener("scroll", () => {
+  const b = document.getElementById("backToTopBtn");
+  if (b) b.classList.toggle("visible", window.scrollY > 320);
+}, { passive: true });
+</script>
+</body>
+</html>
